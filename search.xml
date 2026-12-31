@@ -4742,6 +4742,80 @@ ni.read()
       </tags>
   </entry>
   <entry>
+    <title>sqlServer区分大小写查询</title>
+    <url>/maxzhang_books//pages/28133a/</url>
+    <content><![CDATA[sql server默认不区分大小写查询，但是有的时候部分查询语句却需要区分大小写查询，这个时候就需要进行一些特殊处理。区分大小写主要分两种方法。
+转二进制判断
+select * from table where cast(name as varbinary)&#x3D;cast(&#39;LiYuanBa&#39; as varbinary)               --短字符串
+select * from table where cast(name as varbinary)&#x3D;cast(&#39;LiYuanBaABCEDEF……&#39; as varbinary(500)) --长字符串
+
+注意
+varbinary默认长度为30，如果长度不够不保留超出的部分，最终导致判断错误！
+通过collate Chinese_PRC_CS_AS
+select * from table where name collate Chinese_PRC_CS_AS&#x3D;&#39;LiYuanBa&#39;        --精确
+select * from table where name collate Chinese_PRC_CS_AS like &#39;LiYuanBa%&#39;  --模糊
+
+优点不需要考虑字符串长度问题，建议使用。
+]]></content>
+      <categories>
+        <category>知识碎片</category>
+        <category>SQL</category>
+      </categories>
+      <tags>
+        <tag>SqlServer</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>SqlServer 将一个表中的某些字段更新到另一个表中</title>
+    <url>/maxzhang_books//pages/5cf1c2/</url>
+    <content><![CDATA[方式一：
+UPDATE A
+SET A1 = B1, A2 = B2, A3 = B3
+FROM A LEFT JOIN B ON A.ID = B.ID
+
+
+
+方式二：
+UPDATE A
+SET A1 = B1, A2 = B2, A3 = B3
+FROM A, B WHERE A.ID = B.ID
+]]></content>
+      <categories>
+        <category>知识碎片</category>
+        <category>SQL</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>Postgresql数据库关联删除</title>
+    <url>/maxzhang_books//pages/1fd707/</url>
+    <content><![CDATA[关联删除：
+目的：删除掉A表中能关联B表的数据
+
+
+delete from A as a
+using B as b
+where a.zd1=b.zd1
+
+
+
+
+关联修改，关联新增
+目的：当A表中数据能关联B表时，修改A表中数据为B表数据，当关联不到时，在A表1中新增B表数据
+
+MERGE INTO  A as  a
+USING  B  as  b
+ON a.zd1=b.zd1
+WHEN MATCHED THEN   --当关联上时，修改
+UPDATE SET  a.zd2=b.zd2
+WHEN NOT MATCHED THEN  --当关联不上时，新增
+INSERT (zd1,zd2) values(b.zd1,b.zd2);
+]]></content>
+      <categories>
+        <category>知识碎片</category>
+        <category>SQL</category>
+      </categories>
+  </entry>
+  <entry>
     <title>Push镜像被拒绝</title>
     <url>/maxzhang_books//pages/c9e80a/</url>
     <content><![CDATA[异常信息denied: requested access to the resource is denied
@@ -5022,80 +5096,6 @@ services:
         <tag>docker</tag>
         <tag>beanstalk</tag>
       </tags>
-  </entry>
-  <entry>
-    <title>sqlServer区分大小写查询</title>
-    <url>/maxzhang_books//pages/28133a/</url>
-    <content><![CDATA[sql server默认不区分大小写查询，但是有的时候部分查询语句却需要区分大小写查询，这个时候就需要进行一些特殊处理。区分大小写主要分两种方法。
-转二进制判断
-select * from table where cast(name as varbinary)&#x3D;cast(&#39;LiYuanBa&#39; as varbinary)               --短字符串
-select * from table where cast(name as varbinary)&#x3D;cast(&#39;LiYuanBaABCEDEF……&#39; as varbinary(500)) --长字符串
-
-注意
-varbinary默认长度为30，如果长度不够不保留超出的部分，最终导致判断错误！
-通过collate Chinese_PRC_CS_AS
-select * from table where name collate Chinese_PRC_CS_AS&#x3D;&#39;LiYuanBa&#39;        --精确
-select * from table where name collate Chinese_PRC_CS_AS like &#39;LiYuanBa%&#39;  --模糊
-
-优点不需要考虑字符串长度问题，建议使用。
-]]></content>
-      <categories>
-        <category>知识碎片</category>
-        <category>SQL</category>
-      </categories>
-      <tags>
-        <tag>SqlServer</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>SqlServer 将一个表中的某些字段更新到另一个表中</title>
-    <url>/maxzhang_books//pages/5cf1c2/</url>
-    <content><![CDATA[方式一：
-UPDATE A
-SET A1 = B1, A2 = B2, A3 = B3
-FROM A LEFT JOIN B ON A.ID = B.ID
-
-
-
-方式二：
-UPDATE A
-SET A1 = B1, A2 = B2, A3 = B3
-FROM A, B WHERE A.ID = B.ID
-]]></content>
-      <categories>
-        <category>知识碎片</category>
-        <category>SQL</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>Postgresql数据库关联删除</title>
-    <url>/maxzhang_books//pages/1fd707/</url>
-    <content><![CDATA[关联删除：
-目的：删除掉A表中能关联B表的数据
-
-
-delete from A as a
-using B as b
-where a.zd1=b.zd1
-
-
-
-
-关联修改，关联新增
-目的：当A表中数据能关联B表时，修改A表中数据为B表数据，当关联不到时，在A表1中新增B表数据
-
-MERGE INTO  A as  a
-USING  B  as  b
-ON a.zd1=b.zd1
-WHEN MATCHED THEN   --当关联上时，修改
-UPDATE SET  a.zd2=b.zd2
-WHEN NOT MATCHED THEN  --当关联不上时，新增
-INSERT (zd1,zd2) values(b.zd1,b.zd2);
-]]></content>
-      <categories>
-        <category>知识碎片</category>
-        <category>SQL</category>
-      </categories>
   </entry>
   <entry>
     <title>Mac启动台列数行数变更</title>
@@ -11313,75 +11313,6 @@ execute &lt;Init&gt;
       </tags>
   </entry>
   <entry>
-    <title>网站</title>
-    <url>/maxzhang_books//pages/ecc2c6/</url>
-    <content><![CDATA[工具
-AntDesign Ant界面设计工具
-
-代码编辑
-codepen 在线代码编辑与演示
-codesandbox 内嵌VSCode的在线IDE
-
-学习基础
-数学要素《数学要素》从加减乘除到机器学习。全彩多图的一本科普书，内容以图解+数学+编程为主。
-
-语言
-Python学习 0基础的人群的入门之作
-
-书籍资料
-国家中小学教材 国家中小学教材
-
-Emoji表情
-emoji表情
-emoji表情备忘录
-gitmoji 通过 emoji 表达 git 的操作内容
-
-
-在任意输入框快速打开emoji表情方法：Windows系统下按Win + .Mac系统下按Control + Command + 空格
-
-图片工具
-tinypng图片压缩 压缩png很有用
-微图 浏览器端图片压缩，不会上传图片到服务器
-Squoosh 谷歌出品在线免费图片压缩工具（jpg、png等,压缩效果比tinypng稍好）
-waifu2x 通过卷积网络放大图片
-vectormagic 转换矢量图
-vectorizer 真正的 png 转 svg 神器
-在线AI图片处理 黑白修复、无损放大、动漫化、铅笔画等。
-remove AI抠图
-backgroundremover 又一个抠图的
-
-思维导图
-processon在线作图 流程图、思维导图、原型图等
-百度脑图 思维导图
-plectica 绘制知识图谱
-
-CSS
-各种CSS生成器和JS代码片段
-
-
-CSS Tricks CSS技巧收集与演示
-CSS生成器
-CSS渐变生成器
-CSS3-Box Shadow(阴影)
-贝塞尔曲线生成器	
-花纹背景生成器
-花纹背景-pattern.css
-3D字体
-css-tricks css技巧文章
-You-need-to-know-css CSS的各种DEMO，很全
-animista CSS动画可视化工具，复制代码就能用
-navnav 各种炫酷的CSS动画组件
-
-AI
-FUTUREPEDIA 未来百科持续不断的更新目前在线或最新的AI人工智能项目。查找一些你觉得有趣的AI项目😁
-
-]]></content>
-      <categories>
-        <category>知识碎片</category>
-        <category>收藏</category>
-      </categories>
-  </entry>
-  <entry>
     <title>Prompt Library – 沃顿商学院给教师和学生的 AI 提示词库</title>
     <url>/maxzhang_books//pages/f67182/</url>
     <content><![CDATA[Prompt Library – 沃顿商学院给教师和学生的 AI 提示词库
@@ -11660,6 +11591,75 @@ AI 学生（学生评估 AI 输出并指导 AI）- GPT4这是一个角色扮演�
         <tag>Prompt</tag>
         <tag>提示词</tag>
       </tags>
+  </entry>
+  <entry>
+    <title>网站</title>
+    <url>/maxzhang_books//pages/ecc2c6/</url>
+    <content><![CDATA[工具
+AntDesign Ant界面设计工具
+
+代码编辑
+codepen 在线代码编辑与演示
+codesandbox 内嵌VSCode的在线IDE
+
+学习基础
+数学要素《数学要素》从加减乘除到机器学习。全彩多图的一本科普书，内容以图解+数学+编程为主。
+
+语言
+Python学习 0基础的人群的入门之作
+
+书籍资料
+国家中小学教材 国家中小学教材
+
+Emoji表情
+emoji表情
+emoji表情备忘录
+gitmoji 通过 emoji 表达 git 的操作内容
+
+
+在任意输入框快速打开emoji表情方法：Windows系统下按Win + .Mac系统下按Control + Command + 空格
+
+图片工具
+tinypng图片压缩 压缩png很有用
+微图 浏览器端图片压缩，不会上传图片到服务器
+Squoosh 谷歌出品在线免费图片压缩工具（jpg、png等,压缩效果比tinypng稍好）
+waifu2x 通过卷积网络放大图片
+vectormagic 转换矢量图
+vectorizer 真正的 png 转 svg 神器
+在线AI图片处理 黑白修复、无损放大、动漫化、铅笔画等。
+remove AI抠图
+backgroundremover 又一个抠图的
+
+思维导图
+processon在线作图 流程图、思维导图、原型图等
+百度脑图 思维导图
+plectica 绘制知识图谱
+
+CSS
+各种CSS生成器和JS代码片段
+
+
+CSS Tricks CSS技巧收集与演示
+CSS生成器
+CSS渐变生成器
+CSS3-Box Shadow(阴影)
+贝塞尔曲线生成器	
+花纹背景生成器
+花纹背景-pattern.css
+3D字体
+css-tricks css技巧文章
+You-need-to-know-css CSS的各种DEMO，很全
+animista CSS动画可视化工具，复制代码就能用
+navnav 各种炫酷的CSS动画组件
+
+AI
+FUTUREPEDIA 未来百科持续不断的更新目前在线或最新的AI人工智能项目。查找一些你觉得有趣的AI项目😁
+
+]]></content>
+      <categories>
+        <category>知识碎片</category>
+        <category>收藏</category>
+      </categories>
   </entry>
   <entry>
     <title>KMCounter v3.2 使用热力图显示鼠标与键盘使用情况的工具</title>
