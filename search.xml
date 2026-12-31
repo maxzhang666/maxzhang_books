@@ -2,7 +2,7 @@
 <search>
   <entry>
     <title>页面内广告屏蔽检测</title>
-    <url>//pages/5b530e/</url>
+    <url>/maxzhang_books//pages/5b530e/</url>
     <content><![CDATA[偶尔会做一些公众号之类的二维码放在网页里
 但是后来看到被广告插件给屏蔽了
 虽然理解，但还是很不舒服
@@ -65,7 +65,7 @@ function checker() &#123;
   </entry>
   <entry>
     <title>MySQL服务无法启动，错误代码1067</title>
-    <url>//pages/51b942/</url>
+    <url>/maxzhang_books//pages/51b942/</url>
     <content><![CDATA[偶然间一次服务器意外重启
 重启过后发现MySQL服务停止
 手动启动之，发现无法启动
@@ -101,7 +101,7 @@ For more information, see Help and Support Center at http:&#x2F;&#x2F;www.mysql.
   </entry>
   <entry>
     <title>sqlserver中字符串转义和一些特殊字符的处理</title>
-    <url>//pages/a6bb6d/</url>
+    <url>/maxzhang_books//pages/a6bb6d/</url>
     <content><![CDATA[
 通常，我们为了防止程序SQL语句错误以及SQL注入，单引号必须经过处理。
 
@@ -217,7 +217,7 @@ return sql;
   </entry>
   <entry>
     <title>php与Git下基于webhook的自动化部署</title>
-    <url>//pages/baf96d/</url>
+    <url>/maxzhang_books//pages/baf96d/</url>
     <content><![CDATA[前言2018年第一篇文章，没啥技术含量，权当笔记
 我们一般都会用git或者svn来管理我们的代码
 每次代码更新后还要手动的去把服务器上的代码也更新一遍
@@ -352,7 +352,7 @@ git clone git仓库地址 项目部署地址
   </entry>
   <entry>
     <title>基于laravel的微博第三方登陆</title>
-    <url>//pages/13c5e0/</url>
+    <url>/maxzhang_books//pages/13c5e0/</url>
     <content><![CDATA[简介现在的网站大部分都包含有社会化登陆系统
 这里介绍一下laravel中基于Socialite扩展包的微博登陆接入
 
@@ -407,7 +407,7 @@ protected $listen &#x3D; [
   </entry>
   <entry>
     <title>Laravel中导入自己的类库</title>
-    <url>//pages/0446f1/</url>
+    <url>/maxzhang_books//pages/0446f1/</url>
     <content><![CDATA[laravel 5 如何导入自己所创建的类
 首先在app下创建一个xxx文件(我的命名为ddl),并在里面创建一个Classes文件夹(不能命名为 class 会与系统的定义有冲突),最后在里面创建一个department.php文件用来定义类。目录文件app\DDL\Classes
 
@@ -439,7 +439,7 @@ require __DIR__.&#39;&#x2F;..&#x2F;app&#x2F;DDL&#x2F;Classes&#x2F;Department.php
   </entry>
   <entry>
     <title>linux环境下安装PHP扩展swoole</title>
-    <url>//pages/7444ff/</url>
+    <url>/maxzhang_books//pages/7444ff/</url>
     <content><![CDATA[swoole linux环境下的安装最近在折腾一个伪直播页面，需求中有用到评论
 开始在想直接ajax直接实现，不过想了想觉得对数据库读写太过频繁
 而且对服务器压力也挺大的
@@ -497,7 +497,7 @@ php -m
   </entry>
   <entry>
     <title>Memcache PHP 使用笔记</title>
-    <url>//pages/90ad20/</url>
+    <url>/maxzhang_books//pages/90ad20/</url>
     <content><![CDATA[Memcache PHP 使用笔记最近在做网站迁移
 看到之前的一个网站目录下Cache文件里上万的缓存文件真是害怕
 新的服务器上配置了memcache扩展
@@ -550,7 +550,7 @@ flush();
   </entry>
   <entry>
     <title>Linux中的cron计划任务配置详解</title>
-    <url>//pages/f3c6cf/</url>
+    <url>/maxzhang_books//pages/f3c6cf/</url>
     <content><![CDATA[cron来源于希腊单词chronos（意为“时间”）
 这里指Linux系统下一个自动执行指定任务的程序（计划任务）
 
@@ -640,7 +640,7 @@ chmod +x filename
   </entry>
   <entry>
     <title>SpringMvc验证框架Validation用法及@Validated和@Valid区别</title>
-    <url>//pages/496b1a/</url>
+    <url>/maxzhang_books//pages/496b1a/</url>
     <content><![CDATA[Valid注解介绍@Valid 注解类型的使用:
 
 @Null
@@ -919,7 +919,7 @@ public class Item &#123;
   </entry>
   <entry>
     <title>Task用法小记</title>
-    <url>//pages/76cbc5/</url>
+    <url>/maxzhang_books//pages/76cbc5/</url>
     <content><![CDATA[闲来无事
 学点新知识
 之前就看过Task见过类似的用法
@@ -1030,7 +1030,7 @@ static void Main(string[] args)
   </entry>
   <entry>
     <title>微信小程序 typeerror异常处理</title>
-    <url>//pages/aa30eb/</url>
+    <url>/maxzhang_books//pages/aa30eb/</url>
     <content><![CDATA[
 
 
@@ -1068,7 +1068,7 @@ module.exports = _typeof;
   </entry>
   <entry>
     <title>Linux 服务器使用 Rclone 挂载 OneDrive</title>
-    <url>//pages/295498/</url>
+    <url>/maxzhang_books//pages/295498/</url>
     <content><![CDATA[简单记录一下Linux下使用Rclone挂载OneDrive的过程
 
 
@@ -1334,7 +1334,7 @@ rm -f /etc/init.d/rcloned
   </entry>
   <entry>
     <title>AWS服务器开启root用户登陆</title>
-    <url>//pages/031e3c/</url>
+    <url>/maxzhang_books//pages/031e3c/</url>
     <content><![CDATA[用过AWS服务器的应该都知道
 AWS的Linux服务器都是默认禁止root用户直接登陆的
 都需要使用ec2-user或者admin用户登陆
@@ -1378,7 +1378,7 @@ vim /root/.ssh/authorized_keys
   </entry>
   <entry>
     <title>AdGuard Home 优化配置详解</title>
-    <url>//pages/4ddd25/</url>
+    <url>/maxzhang_books//pages/4ddd25/</url>
     <content><![CDATA[前言这篇教程来详细讲解如何正确的设置 Ad Guard Home
 来更有效的防止 DNS 污染以及去广告
 与其它 Ad Guard Home 教程的只讲方法、不讲逻辑的胡乱设置不同
@@ -1563,7 +1563,7 @@ DNS 重写在这里你可以方便的把一个域名指向一个 IP ，简单来
   </entry>
   <entry>
     <title>自己的小程序如何跳转到各大电商小程序进行CPS赚钱</title>
-    <url>//pages/db37b8/</url>
+    <url>/maxzhang_books//pages/db37b8/</url>
     <content><![CDATA[小程序系统广告门槛高，流量主费用低，个人开发者难以变现。
 电商CPS也是一种不错的变现方式，在自己的小程序内添加购物优惠导航入口。
 自己小程序的用户通过导航跳转到电商平台，进行购物，购物完成结算后，作为开发者可以得到一笔相对可观的推广费。
@@ -1600,7 +1600,7 @@ wx.navigateToMiniProgram(&#123;
   </entry>
   <entry>
     <title>解决Django报错:SQLITE 383版本异常</title>
-    <url>//pages/a6f149/</url>
+    <url>/maxzhang_books//pages/a6f149/</url>
     <content><![CDATA[django在linux服务器执行python3 manage.py migrate，会产生了如下的错误输出：
 django.core.exceptions.ImproperlyConfigured: SQLite 3.8.3 or later is required (found 3.7.17).
 django发现Python使用的sqlite版本过低，不满足要求。因此，我尝试升级自带的sqlite。使用sqlite3 –version查看了CentOS的Sqlite为3.7
@@ -1632,7 +1632,7 @@ check_sqlite_version()
   </entry>
   <entry>
     <title>提前体验jetbrains最新UI</title>
-    <url>//pages/6dbbae/</url>
+    <url>/maxzhang_books//pages/6dbbae/</url>
     <content><![CDATA[JetBrains 宣布为其 IDE 系列产品更新默认 UI，目前已开放申请试用
 
 申请地址：https://www.jetbrains.com/lp/intellij-new-ui-preview/。
@@ -1656,7 +1656,7 @@ check_sqlite_version()
   </entry>
   <entry>
     <title>css+div 实现自适应瀑布流</title>
-    <url>//pages/b33e64/</url>
+    <url>/maxzhang_books//pages/b33e64/</url>
     <content><![CDATA[演示：
 
 &lt;style>
@@ -1705,7 +1705,7 @@ check_sqlite_version()
   </entry>
   <entry>
     <title>使用Charles抓包工具通关最近很火的小游戏羊了个羊</title>
-    <url>//pages/ba5f37/</url>
+    <url>/maxzhang_books//pages/ba5f37/</url>
     <content><![CDATA[最近微信小程序有款小游戏突然火了起来
 试玩了一下、好难啊
 
@@ -1746,7 +1746,7 @@ check_sqlite_version()
   </entry>
   <entry>
     <title>幻兽帕鲁服务器配置说明及问题</title>
-    <url>//pages/4d5cf7/</url>
+    <url>/maxzhang_books//pages/4d5cf7/</url>
     <content><![CDATA[爆内存目前看来可以通过把Linux的Swap(Windows上应该叫虚拟内存，但是两者本质不一样)设置更大来解决，我设置了32G的swap，目前一整天没有爆。或者使用Linux脚本，让服务器一天重启一次即可。这个服务器爆内存的本质是内存清理没有做好，而不是真的需要这么多内存。
 服务器指令Palworld给服务器管理员设置了一系列指令，可以在这个网站查找到
 幻兽帕鲁服务器指令
@@ -1833,7 +1833,7 @@ PID&#x3D;10进制FileName&#x3D;16进制
   </entry>
   <entry>
     <title>给网页添加毛玻璃遮罩及禁用遮罩下功能</title>
-    <url>/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/01.%E7%BD%91%E9%A1%B5%E6%AF%9B%E7%8E%BB%E7%92%83%E9%81%AE%E7%BD%A9%E5%8F%8A%E5%8A%9F%E8%83%BD%E7%A6%81%E7%94%A8/</url>
+    <url>/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/01.%E7%BD%91%E9%A1%B5%E6%AF%9B%E7%8E%BB%E7%92%83%E9%81%AE%E7%BD%A9%E5%8F%8A%E5%8A%9F%E8%83%BD%E7%A6%81%E7%94%A8/</url>
     <content><![CDATA[网页毛玻璃遮罩及功能禁用🧑‍💻 User给网页特定区域增加一个毛玻璃的遮罩并禁用区域内的功能(方式可以是禁用点击之类的)
 
 🤖 Assistant下面给出一个实现方案，思路是使用 HTML 结构中包含一个目标区域（容器），然后在该区域内增加一个绝对定位的遮罩层，该遮罩层利用 CSS 的 backdrop-filter 属性实现毛玻璃（模糊）效果，同时遮罩层覆盖在目标区域之上，拦截鼠标或触摸事件，从而使该区域内的功能（如点击、交互）被禁用。
@@ -2102,7 +2102,7 @@ CSS 样式
   </entry>
   <entry>
     <title>JS毫秒转日期格式 yyyy-mm-dd</title>
-    <url>/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/02.JS%E6%AF%AB%E7%A7%92%E8%BD%AC%E6%97%A5%E6%9C%9F%E6%A0%BC%E5%BC%8F%20yyyy-mm-dd/</url>
+    <url>/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/02.JS%E6%AF%AB%E7%A7%92%E8%BD%AC%E6%97%A5%E6%9C%9F%E6%A0%BC%E5%BC%8F%20yyyy-mm-dd/</url>
     <content><![CDATA[JS毫秒转日期格式 yyyy-mm-dd🧑‍💻 Userjs实现毫秒转日期  yyyy-mm-dd
 
 🤖 Assistant下面给出一个简单的 JavaScript 实现示例，将毫秒数转换为日期格式（yyyy-mm-dd）：
@@ -2151,7 +2151,7 @@ Date 对象利用 new Date(ms) 将传入的毫秒数转换为日期对象。
   </entry>
   <entry>
     <title>灵动岛样式浮动顶部导航菜单</title>
-    <url>/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/03.%E7%81%B5%E5%8A%A8%E5%B2%9B%E6%A0%B7%E5%BC%8F%E6%B5%AE%E5%8A%A8%E9%A1%B6%E9%83%A8%E5%AF%BC%E8%88%AA%E8%8F%9C%E5%8D%95/</url>
+    <url>/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/03.%E7%81%B5%E5%8A%A8%E5%B2%9B%E6%A0%B7%E5%BC%8F%E6%B5%AE%E5%8A%A8%E9%A1%B6%E9%83%A8%E5%AF%BC%E8%88%AA%E8%8F%9C%E5%8D%95/</url>
     <content><![CDATA[实现浮动顶部导航菜单🧑‍💻 User这个class实现了类似于iPhone灵动岛那样的浮动的顶部导航菜单，请你帮我理解这个实现fixed left-1&#x2F;2 top-(–fd-banner-height) z-40 box-content w-full max-w-fd-container -translate-x-1&#x2F;2 border-b border-fd-foreground&#x2F;10 transition-colors xl:max-w-[1200px] lg:rounded-2xl lg:border shadow-sm bg-fd-background&#x2F;80 backdrop-blur-lg
 
 🤖 Assistant下面我们详细解读一下这个 CSS 类组合是如何实现类似 iPhone 灵动岛效果的顶部悬浮导航菜单的。这个类组合利用了 Tailwind CSS 的工具类，具体解释如下：
@@ -2199,7 +2199,7 @@ backdrop-blur-lg对元素后面的背景区域应用大范围的模糊效果，�
   </entry>
   <entry>
     <title>tailwind样式封装</title>
-    <url>/uncategorized/04.AI%E6%89%8B%E8%AE%B0/04.tailwind%E6%A0%B7%E5%BC%8F%E5%B0%81%E8%A3%85/</url>
+    <url>/maxzhang_books/uncategorized/04.AI%E6%89%8B%E8%AE%B0/04.tailwind%E6%A0%B7%E5%BC%8F%E5%B0%81%E8%A3%85/</url>
     <content><![CDATA[封装Tailwind样式的方法🧑‍💻 User有没有可能对tailwind的样式进行封装
 比如我定义了一个class    A
 .A{&#x2F;&#x2F;这里是包含的tailwind样式}
@@ -2333,7 +2333,7 @@ export default &#123;
   </entry>
   <entry>
     <title>映射操作</title>
-    <url>//pages/c50ed5/</url>
+    <url>/maxzhang_books//pages/c50ed5/</url>
     <content><![CDATA[
 索引库(index)中的映射，类似于数据库(database)中的表结构(table)。创建数据库表需要设置字段名称，类型，长度，约束等；索引库也一样，需要知道这个类型下有哪些字段，每个字段有哪些约束信息，这就叫做映射(mapping)。
 
@@ -2437,7 +2437,7 @@ Put http://127.0.0.1:9200/user/_mapping
   </entry>
   <entry>
     <title>索引操作</title>
-    <url>//pages/7019ac/</url>
+    <url>/maxzhang_books//pages/7019ac/</url>
     <content><![CDATA[索引操作创建索引向ES服务器发PUT请求
 http://127.0.0.1:9200/demo
 &#123;
@@ -2546,7 +2546,7 @@ http://127.0.0.1:9200/demo
   </entry>
   <entry>
     <title>文档操作</title>
-    <url>//pages/32c261/</url>
+    <url>/maxzhang_books//pages/32c261/</url>
     <content><![CDATA[创建文档发POST请求
 http://127.0.0.1:9200/demo/_doc
 请求数据：
@@ -2774,7 +2774,7 @@ http://127.0.0.1:9200/demo/_search
   </entry>
   <entry>
     <title>高级查询</title>
-    <url>//pages/b87ef5/</url>
+    <url>/maxzhang_books//pages/b87ef5/</url>
     <content><![CDATA[查询所有query代表一个查询对象，里面可以有不同的查询属性
 Get http://127.0.0.1:9200/demo/_search
 &#123;
@@ -3661,7 +3661,7 @@ Get http://127.0.0.1:9200/demo/_search
   </entry>
   <entry>
     <title>elasticsearch-exporter的使用</title>
-    <url>//pages/7172f5/</url>
+    <url>/maxzhang_books//pages/7172f5/</url>
     <content><![CDATA[关于 Elasticsearch-exporterElasticsearch-exporter 是独立于elasticsearch的一个三方工具
 不需要对原elasticsearch集群做任何修改即可，只需要可以访问elasticsearch即可部署
 通常用来对外提供elasticsearch的集群运行信息
@@ -3691,7 +3691,7 @@ docker-compose 部署配置    elasticsearch_exporter:
   </entry>
   <entry>
     <title>使用hanlp分词</title>
-    <url>//pages/513b94/</url>
+    <url>/maxzhang_books//pages/513b94/</url>
     <content><![CDATA[使用docker搭建ESversion: "2.2"
 services:
   elasticsearch:
@@ -3749,7 +3749,7 @@ permission java.io.FilePermission "&lt;&lt;ALL FILES>>", "read,write,delete";
   </entry>
   <entry>
     <title>Elasticsearch .net client NEST 空字符与null值查询</title>
-    <url>//pages/d43e1e/</url>
+    <url>/maxzhang_books//pages/d43e1e/</url>
     <content><![CDATA[null值查询
 当某个字段值为null时，其实在es里该条数据是没有这个字段的。查询时检测包含不包含该字段就行。
 
@@ -3804,7 +3804,7 @@ public void StringEmptyQuery(string indexName)
   </entry>
   <entry>
     <title>IK分词器的安装与使用</title>
-    <url>//pages/f0bb79/</url>
+    <url>/maxzhang_books//pages/f0bb79/</url>
     <content><![CDATA[前言ES默认的分词器对中文分词并不友好，所以我们一般会安装中文分词插件，以便能更好的支持中文分词检索。而ES的中文分词器中，最流行的必然是IK分词器。
 
 一、IK分词器介绍IK分词器在是一款基于词典和规则的中文分词器。这里讲解的IK分词器是独立于Elasticsearch、Lucene、Solr，可以直接用在java代码中的部分。实际工作中IK分词器一般都是集成到Solr和Elasticsearch搜索引擎里面使用。
@@ -3993,7 +3993,7 @@ ES会根据一定频率，重新加载远程字典信息。（这里我们没有
   </entry>
   <entry>
     <title>浅谈ES全文检索搜索结果优化</title>
-    <url>//pages/e27f62/</url>
+    <url>/maxzhang_books//pages/e27f62/</url>
     <content><![CDATA[序言
 最近做了一个网盘资源搜索引擎，使用ES的全文检索功能时发现搜索结果总是差强人意。正确的数据往往排名非常靠后，靠前的都是一些相似度极低的记录。
 
@@ -4180,7 +4180,7 @@ match_phrase 语句的权重应该高于相应字段 match 查询的权重，因
   </entry>
   <entry>
     <title>elasticsearch 8.4.1 一键启动 docker-compose</title>
-    <url>/elasticsearch/07.Elasticsearch/10.elasticsearch%208.4.1%20%E4%B8%80%E9%94%AE%E5%90%AF%E5%8A%A8%20docker-compose/</url>
+    <url>/maxzhang_books/elasticsearch/07.Elasticsearch/10.elasticsearch%208.4.1%20%E4%B8%80%E9%94%AE%E5%90%AF%E5%8A%A8%20docker-compose/</url>
     <content><![CDATA[部署步骤生成SSL证书生成CA证书
 该命令会在当前目录下创建cert目录，并在其中生成名为 elastic-stack-ca.zip 的CA证书
 
@@ -4320,7 +4320,7 @@ networks:
   </entry>
   <entry>
     <title>BigDecimal格式化</title>
-    <url>//pages/0e6a63/</url>
+    <url>/maxzhang_books//pages/0e6a63/</url>
     <content><![CDATA[ToStringBigDecimal有三种ToString方式
 
 toString
@@ -4345,7 +4345,7 @@ bg.toString();//1E+11
   </entry>
   <entry>
     <title>linux用户及用户组</title>
-    <url>//pages/52c148/</url>
+    <url>/maxzhang_books//pages/52c148/</url>
     <content><![CDATA[用户及用户组操作用户查看所有用户cat /etc/passwd
 查看所有用户组cat /etc/group
 查看当前用户的用户组groups user
@@ -4388,7 +4388,7 @@ location (use only with -d)
   </entry>
   <entry>
     <title>Linux下追加文本到文件</title>
-    <url>//pages/7dc902/</url>
+    <url>/maxzhang_books//pages/7dc902/</url>
     <content><![CDATA[覆盖文件(内容)>(文件路径)
 
 
@@ -4407,7 +4407,7 @@ location (use only with -d)
   </entry>
   <entry>
     <title>Linux下统计文本</title>
-    <url>//pages/b6cc86/</url>
+    <url>/maxzhang_books//pages/b6cc86/</url>
     <content><![CDATA[&#96;&#96;&#96;(文本内容) | wc [-clw]&#96;&#96;
 wc [-clw][--help][--version][文件...]
 -c 统计bytes-l 统计行数-w 统计字数
@@ -4422,7 +4422,7 @@ wc [-clw][--help][--version][文件...]
   </entry>
   <entry>
     <title>linux下生成SSH key</title>
-    <url>//pages/d9f110/</url>
+    <url>/maxzhang_books//pages/d9f110/</url>
     <content><![CDATA[
 系统：Centos7.4
 
@@ -4447,7 +4447,7 @@ git config --global user.email "xxxx@qq.com"
   </entry>
   <entry>
     <title>软连接与硬连接</title>
-    <url>//pages/b9f9f8/</url>
+    <url>/maxzhang_books//pages/b9f9f8/</url>
     <content><![CDATA[概念Linux 链接分两种，一种被称为硬链接（Hard Link），另一种被称为符号链接（Symbolic Link）。
 默认情况下，ln 命令产生硬链接。
 语法硬链接
@@ -4469,7 +4469,7 @@ ln -s 目标地址 本地地址
   </entry>
   <entry>
     <title>Linux重复执行命令</title>
-    <url>//pages/419f55/</url>
+    <url>/maxzhang_books//pages/419f55/</url>
     <content><![CDATA[Linux重复执行命令watchwatch -n x &lt;cmd&gt;
 
 每隔1秒查找一次java进程
@@ -4503,7 +4503,7 @@ Fri Jul 21 14:20:27 CST 2017
   </entry>
   <entry>
     <title>composer更新指定的包</title>
-    <url>//pages/b7c061/</url>
+    <url>/maxzhang_books//pages/b7c061/</url>
     <content><![CDATA[只需要重新require即可
 composer require authname/packagename
 
@@ -4520,7 +4520,7 @@ composer update authname/packagename
   </entry>
   <entry>
     <title>Mac系统下修改系统默认PHP版本</title>
-    <url>//pages/924236/</url>
+    <url>/maxzhang_books//pages/924236/</url>
     <content><![CDATA[升级系统PHP版本打开网址，直接命令升级
 MacOsPHP
 仅当时生效通过修改环境变量来修改默认的PHP版本
@@ -4551,7 +4551,7 @@ source ~/.bash_profile
   </entry>
   <entry>
     <title>laravel框架下获取路由的前缀信息</title>
-    <url>//pages/3894cc/</url>
+    <url>/maxzhang_books//pages/3894cc/</url>
     <content><![CDATA[获取路由前缀
 in controller
 
@@ -4575,7 +4575,7 @@ Request::route()->getPrefix();
   </entry>
   <entry>
     <title>获取今天、明天、昨天等相关日期的操作</title>
-    <url>//pages/d0e8fd/</url>
+    <url>/maxzhang_books//pages/d0e8fd/</url>
     <content><![CDATA[echo "今天:".date("Y-m-d")."&lt;br>";       
 echo "昨天:".date("Y-m-d",strtotime("-1 day")), "&lt;br>";       
 echo "明天:".date("Y-m-d",strtotime("+1 day")). "&lt;br>";    
@@ -4597,7 +4597,7 @@ echo "十年后:".date("Y-m-d",strtotime("+10 year"))."&lt;br>";
   </entry>
   <entry>
     <title>获取目录下文件并重命名</title>
-    <url>//pages/0227ac/</url>
+    <url>/maxzhang_books//pages/0227ac/</url>
     <content><![CDATA[
 $ext = "FHYQ";
 $ext_rep = "-FHYQ";
@@ -4626,7 +4626,7 @@ foreach ($files as $item) &#123;
   </entry>
   <entry>
     <title>Laravel下使用mix组件的version处理静态资源缓存问题</title>
-    <url>//pages/7dbda7/</url>
+    <url>/maxzhang_books//pages/7dbda7/</url>
     <content><![CDATA[使用方法Laravel-Mix 提供了 version 方法自动在所有编译后的文件名后追加唯一的哈希值，从而实现更方便的缓存销毁：
 mix.js('resources/js/app.js', 'public/js')
    .version();
@@ -4658,7 +4658,7 @@ if (mix.inProduction()) &#123;
   </entry>
   <entry>
     <title>使用composer创建指定版本的Laravel项目</title>
-    <url>//pages/63430e/</url>
+    <url>/maxzhang_books//pages/63430e/</url>
     <content><![CDATA[使用Composer命令行创建指定版本的Laravel项目(其他项目同理)
 打开命令行终端或控制台，进入您想要创建Laravel项目的目录。
 
@@ -4688,7 +4688,7 @@ composer create-project --prefer-dist laravel/laravel your-project-name "8.*"
   </entry>
   <entry>
     <title>Python依赖的安装与生成</title>
-    <url>//pages/6ac97e</url>
+    <url>/maxzhang_books//pages/6ac97e</url>
     <content><![CDATA[生成依赖生成当前项目依赖到文件
 pip freeze &gt; requirements.txt
 安装依赖从文件安装当前项目依赖项
@@ -4704,7 +4704,7 @@ pip install -r requirements.txt
   </entry>
   <entry>
     <title>Requests 移除SSL证书验证提示</title>
-    <url>//pages/2ccd6b/</url>
+    <url>/maxzhang_books//pages/2ccd6b/</url>
     <content><![CDATA[from requests.packages.urllib3.exceptions import InsecureRequestWarning
 # 禁用安全请求警告
 requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
@@ -4716,7 +4716,7 @@ requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
   </entry>
   <entry>
     <title>使用PIL进行图片压缩</title>
-    <url>//pages/d44cb5/</url>
+    <url>/maxzhang_books//pages/d44cb5/</url>
     <content><![CDATA[图片压缩安装pip i Pillow
 
 文件压缩image = Image.open('a.jpg')
@@ -4742,8 +4742,28 @@ ni.read()
       </tags>
   </entry>
   <entry>
+    <title>SqlServer 将一个表中的某些字段更新到另一个表中</title>
+    <url>/maxzhang_books//pages/5cf1c2/</url>
+    <content><![CDATA[方式一：
+UPDATE A
+SET A1 = B1, A2 = B2, A3 = B3
+FROM A LEFT JOIN B ON A.ID = B.ID
+
+
+
+方式二：
+UPDATE A
+SET A1 = B1, A2 = B2, A3 = B3
+FROM A, B WHERE A.ID = B.ID
+]]></content>
+      <categories>
+        <category>知识碎片</category>
+        <category>SQL</category>
+      </categories>
+  </entry>
+  <entry>
     <title>sqlServer区分大小写查询</title>
-    <url>//pages/28133a/</url>
+    <url>/maxzhang_books//pages/28133a/</url>
     <content><![CDATA[sql server默认不区分大小写查询，但是有的时候部分查询语句却需要区分大小写查询，这个时候就需要进行一些特殊处理。区分大小写主要分两种方法。
 转二进制判断
 select * from table where cast(name as varbinary)&#x3D;cast(&#39;LiYuanBa&#39; as varbinary)               --短字符串
@@ -4766,28 +4786,8 @@ select * from table where name collate Chinese_PRC_CS_AS like &#39;LiYuanBa%&#39
       </tags>
   </entry>
   <entry>
-    <title>SqlServer 将一个表中的某些字段更新到另一个表中</title>
-    <url>//pages/5cf1c2/</url>
-    <content><![CDATA[方式一：
-UPDATE A
-SET A1 = B1, A2 = B2, A3 = B3
-FROM A LEFT JOIN B ON A.ID = B.ID
-
-
-
-方式二：
-UPDATE A
-SET A1 = B1, A2 = B2, A3 = B3
-FROM A, B WHERE A.ID = B.ID
-]]></content>
-      <categories>
-        <category>知识碎片</category>
-        <category>SQL</category>
-      </categories>
-  </entry>
-  <entry>
     <title>Postgresql数据库关联删除</title>
-    <url>//pages/1fd707/</url>
+    <url>/maxzhang_books//pages/1fd707/</url>
     <content><![CDATA[关联删除：
 目的：删除掉A表中能关联B表的数据
 
@@ -4817,7 +4817,7 @@ INSERT (zd1,zd2) values(b.zd1,b.zd2);
   </entry>
   <entry>
     <title>Push镜像被拒绝</title>
-    <url>//pages/c9e80a/</url>
+    <url>/maxzhang_books//pages/c9e80a/</url>
     <content><![CDATA[异常信息denied: requested access to the resource is denied
 
 解决方案一docker login
@@ -4835,7 +4835,7 @@ INSERT (zd1,zd2) values(b.zd1,b.zd2);
   </entry>
   <entry>
     <title>容器时区调整方式</title>
-    <url>//pages/21f10d/</url>
+    <url>/maxzhang_books//pages/21f10d/</url>
     <content><![CDATA[简介变更容器时区的三种方式
 在Dockerfile中设置镜像时区# 设定时区
 ENV TZ=Asia/Shanghai
@@ -4869,7 +4869,7 @@ ln -s /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
   </entry>
   <entry>
     <title>dockerfile使用详解</title>
-    <url>//pages/fac33b/</url>
+    <url>/maxzhang_books//pages/fac33b/</url>
     <content><![CDATA[dockerfile使用详解什么是dockerfile?Dockerfile是一个包含用于组合映像的命令的文本文档。可以使用在命令行中调用任何命令。 Docker通过读取Dockerfile中的指令自动生成映像。
 docker build命令用于从Dockerfile构建映像。可以在docker build命令中使用-f标志指向文件系统中任何位置的Dockerfile。
 例：
@@ -5007,7 +5007,7 @@ CMD ["nginx"]
   </entry>
   <entry>
     <title>docker-compose限制内存及CPU</title>
-    <url>//pages/298b78/</url>
+    <url>/maxzhang_books//pages/298b78/</url>
     <content><![CDATA[deploy:
   resources:
      limits: #限制不超过 5G 的内存和 2.0（200％）可用处理时间（CPU）
@@ -5023,7 +5023,7 @@ CMD ["nginx"]
   </entry>
   <entry>
     <title>修改运行中容器的挂载路径</title>
-    <url>//pages/64166f/</url>
+    <url>/maxzhang_books//pages/64166f/</url>
     <content><![CDATA[
 要修改已经运行的 Docker 容器的挂载路径，需要先停止该容器，然后重新启动它并指定新的挂载路径。
 
@@ -5052,7 +5052,7 @@ docker start &lt;container_name&gt;
   </entry>
   <entry>
     <title>别让你的数据付之一炬！正确配置Beanstalkd容器并实现数据持久化</title>
-    <url>//pages/485c4d/</url>
+    <url>/maxzhang_books//pages/485c4d/</url>
     <content><![CDATA[
 本文介绍如何正确配置Beanstalkd容器并实现数据持久化。
 内容由ChatGPT小红书模板生成
@@ -5099,7 +5099,7 @@ services:
   </entry>
   <entry>
     <title>Mac启动台列数行数变更</title>
-    <url>//pages/104616/</url>
+    <url>/maxzhang_books//pages/104616/</url>
     <content><![CDATA[我们在使用mac时会发现启动台里面的应用程序只能拉动排列，或者文件夹分类，没有其他的设置和修改图标排列方式，今天来看看如何修改启动台app图标的排列方式（修改为几行几列）
 其实大家找了一圈配置后会发现，启动台在电脑上是没有相关设置的，那么我们怎样才能修改呢，我们原始的图标排列是横7个应用，竖5个应用、这时候我们需要用到电脑的后台操作程序-终端（terminal）
 
@@ -5127,7 +5127,7 @@ services:
   </entry>
   <entry>
     <title>微信小程序环境识别</title>
-    <url>//pages/8915d9/</url>
+    <url>/maxzhang_books//pages/8915d9/</url>
     <content><![CDATA[const accountInfo = wx.getAccountInfoSync();accountInfo.miniProgram.envVersion会有三个值：
 
 develop：开发版（正常开发工具，测试时）
@@ -5164,7 +5164,7 @@ onLaunch() &#123;
   </entry>
   <entry>
     <title>利用Shell脚本自动更新公网解析IP</title>
-    <url>//pages/ac3ea9/</url>
+    <url>/maxzhang_books//pages/ac3ea9/</url>
     <content><![CDATA[
 #!/bin/sh
 #
@@ -5444,7 +5444,7 @@ arDdnsCheck "根域名" "二级域名前缀"
   </entry>
   <entry>
     <title>定义网站&quot;添加到主屏幕&quot;图标</title>
-    <url>//pages/6d0e4a/</url>
+    <url>/maxzhang_books//pages/6d0e4a/</url>
     <content><![CDATA[&lt;link rel="apple-touch-icon-precomposed" sizes="57x57" href="/apple-touch-icon-precomposed.png" />
 ]]></content>
       <categories>
@@ -5457,7 +5457,7 @@ arDdnsCheck "根域名" "二级域名前缀"
   </entry>
   <entry>
     <title>Nginx反向代理cookie处理</title>
-    <url>//pages/170574/</url>
+    <url>/maxzhang_books//pages/170574/</url>
     <content><![CDATA[反向代理利用ng做反向代理的时候经常会遇到类似这样的问题
 cookie回传后发现对应的域名或路径不一致导致本地cookie无法顺利写入
 这里记录两个处理方式
@@ -5482,7 +5482,7 @@ proxy_cookie_domain remote_domain.com  your_domain.com;
   </entry>
   <entry>
     <title>css属性选择器的模糊匹配</title>
-    <url>//pages/2c7d52/</url>
+    <url>/maxzhang_books//pages/2c7d52/</url>
     <content><![CDATA[模糊匹配~&#x3D;
 包含匹配 （独立单词）
 
@@ -5516,7 +5516,7 @@ a[src$=".pdf"]
   </entry>
   <entry>
     <title>Nginx反向代理会遇到的问题</title>
-    <url>//pages/bb6b73/</url>
+    <url>/maxzhang_books//pages/bb6b73/</url>
     <content><![CDATA[当我们想在某个Nginx网站中增加一个两级目录（当然也可以是很多级）作为反向代理时
 如果使用常见的单个Nginx反向代理配置的方法，非常容易遇到配置有问题的情况。
 主要由如下两个问题造成：
@@ -5560,7 +5560,7 @@ location ^~ /proxyname &#123;
   </entry>
   <entry>
     <title>Mac手工暴力破解一个app</title>
-    <url>//pages/0d4c5e/</url>
+    <url>/maxzhang_books//pages/0d4c5e/</url>
     <content><![CDATA[新手暴力 Macs Fan Control Pro 授权准备工具
 IDA Pro 7.0, Hopper Disassembler 5.3.4 from 52 论坛资源分享区
 认真阅读每一行。
@@ -5627,7 +5627,7 @@ codesign -f -s - --timestamp=none /Applications/Macs\ Fan\ Control.app/Contents/
   </entry>
   <entry>
     <title>编程面试大学</title>
-    <url>//pages/53450d/</url>
+    <url>/maxzhang_books//pages/53450d/</url>
     <content><![CDATA[编程面试大学
 原先我为了成为一个软件工程师而建立这份简单的学习主题清单， 但这份清单随着时间的推移而膨胀成今天这样。在做完这份清单上的每个目标后，我成为了 Amazon 的软件开发工程师! 你或许不需要像我一样学习这么多。但是，让你成为一位称职工程师所需要的知识都在这里了。
 我每天自学8~12小时，这样持续了好几个月。这是我的故事：为什么我为了 Google 面试而自学了8个月。
@@ -7822,7 +7822,7 @@ LICENSECC-BY-SA-4.0
   </entry>
   <entry>
     <title>PVE7.0-DIY</title>
-    <url>//pages/9e2c2c/</url>
+    <url>/maxzhang_books//pages/9e2c2c/</url>
     <content><![CDATA[
 原文 https://github.com/xiangfeidexiaohuo/ProxmoxVE-7.0-DIY
 
@@ -8490,7 +8490,7 @@ rm -rf &#x2F;etc&#x2F;default&#x2F;grub.d&#x2F;proxmox-kernel-pin.cfg
   </entry>
   <entry>
     <title>NGA相亲圣经</title>
-    <url>//pages/6289ad/</url>
+    <url>/maxzhang_books//pages/6289ad/</url>
     <content><![CDATA[好哥哥们，我写这一篇不是想让大家恐婚恐女，说白了是想给坛友们提个醒，免得有比较懵懂的老哥误入其中。
 我也不是想把朴素的婚恋关系异化为“战争游戏”，实际上，我在最开头也提过，当你遇见这些所谓的“兵法”时，你不应该想着学习“兵法”去对抗，而应该转身走人，不留下一点眷念。
 同时，也希望各位善良的坛友，不要用这些方法去对付自己的爱人，因为其中的痛苦大概是无法用言语表述出来的。
@@ -8658,7 +8658,7 @@ rm -rf &#x2F;etc&#x2F;default&#x2F;grub.d&#x2F;proxmox-kernel-pin.cfg
   </entry>
   <entry>
     <title>鼻炎</title>
-    <url>//pages/d91398/</url>
+    <url>/maxzhang_books//pages/d91398/</url>
     <content><![CDATA[线下认识我的朋友都知道，我是病史超过 20 年的老过敏性鼻炎了，经过和这个疾病这么多年的搏斗，也算是总结出了一些经验。
 这两年，也许是因为北方绿化越来越好了，身边和网上遇到的过敏性鼻炎的朋友越来越多，有些重复性的问题我也经常给不同的人回答，所以索性把我知道的事情都在这里写一下，以后就可以通过单一链接来复用了。
 本备忘录最后更新时间：2023年9月4日
@@ -8934,7 +8934,7 @@ Fel d 1 蛋白必须与你过敏的位置接触，才能引发它过敏。而这
   </entry>
   <entry>
     <title>动手制作便携版(绿色版)Chrome</title>
-    <url>//pages/aeba39/</url>
+    <url>/maxzhang_books//pages/aeba39/</url>
     <content><![CDATA[动手制作便携版(绿色版)Chrome
 本文只针对Windows下的Chrome浏览器的使用。
 有时候我们需要使用老版本Chrome，或者仅仅体验一下最新版。
@@ -8990,7 +8990,7 @@ GoogleChromePortable.exe运行后，把浏览器关闭后，这个进程可能�
   </entry>
   <entry>
     <title>Mac自带VNC连接客户端使用方法</title>
-    <url>//pages/7ff8a6/</url>
+    <url>/maxzhang_books//pages/7ff8a6/</url>
     <content><![CDATA[MacOS自带了VNC Client
 没有在Launchpad中显示罢了。
 使用command+space 调出Spotlight搜索键入screen Sharing.app(屏幕共享)即可。
@@ -9006,7 +9006,7 @@ GoogleChromePortable.exe运行后，把浏览器关闭后，这个进程可能�
   </entry>
   <entry>
     <title>杂文做个记录</title>
-    <url>//pages/3d0a7f/</url>
+    <url>/maxzhang_books//pages/3d0a7f/</url>
     <content><![CDATA[
 某论坛看见一篇神贴，一牛人写的，时间大概是2019年春节后，此文从经济和人性的角度直击灵魂的最深处，把近几年剩女的成因和心态做了一个360度的剖析，心理承受能力较弱者慎入：
 
@@ -9166,7 +9166,7 @@ B男可以向下将就C女….而B女被C女逼得不能面对B男，只能孤�
   </entry>
   <entry>
     <title>如何向 ChatGPT 提问以获得高质量答案：提示技巧工程完全指南</title>
-    <url>//pages/ed1323/</url>
+    <url>/maxzhang_books//pages/ed1323/</url>
     <content><![CDATA[如何向 ChatGPT 提问以获得高质量答案：提示技巧工程完全指南介绍我很高兴欢迎您阅读我的最新书籍《The Art of Asking ChatGPT for High-Quality Answers: A complete Guide to Prompt Engineering Techniques》。本书是一本全面指南，介绍了各种提示技术，用于从ChatGPT中生成高质量的答案。
 我们将探讨如何使用不同的提示工程技术来实现不同的目标。ChatGPT是一款最先进的语言模型，能够生成类似人类的文本。然而，理解如何正确地向ChatGPT提问以获得我们所需的高质量输出非常重要。而这正是本书的目的。
 无论您是普通人、研究人员、开发人员，还是只是想在自己的领域中将ChatGPT作为个人助手的人，本书都是为您编写的。我使用简单易懂的语言，提供实用的解释，并在每个提示技术中提供了示例和提示公式。通过本书，您将学习如何使用提示工程技术来控制ChatGPT的输出，并生成符合您特定需求的文本。
@@ -9842,7 +9842,7 @@ Prompt 公式是提示的特定格式，通常由三个主要元素组成：
   </entry>
   <entry>
     <title>结构化Prompt分享</title>
-    <url>//pages/754a84/</url>
+    <url>/maxzhang_books//pages/754a84/</url>
     <content><![CDATA[背景  缘起见【如何写好Prompt: 结构化】 , 使用该框架对一些具体场景写了一些 Prompt, 分享于此, 供大家取用.
 Prompts逻辑分析  目的: 分析对方表达的逻辑结构和逻辑漏洞
 ## Role: 逻辑学家
@@ -10542,7 +10542,7 @@ Apple通过其统一的生态系统为广大客户群提供高质量的电子产
   </entry>
   <entry>
     <title>构建高性能 Prompt 之路——结构化 Prompt</title>
-    <url>//pages/508011/</url>
+    <url>/maxzhang_books//pages/508011/</url>
     <content><![CDATA[
 原文 构建高性能 Prompt 之路——结构化 Prompt
 
@@ -11314,7 +11314,7 @@ execute &lt;Init&gt;
   </entry>
   <entry>
     <title>Prompt Library – 沃顿商学院给教师和学生的 AI 提示词库</title>
-    <url>//pages/f67182/</url>
+    <url>/maxzhang_books//pages/f67182/</url>
     <content><![CDATA[Prompt Library – 沃顿商学院给教师和学生的 AI 提示词库
 沃顿商学院发布了一个专门用来教学的提示词库，里面包含了非常多用于学习和教育的提示词，同时也有一些其他很有用的提示，比如密度链总结、因果关系解释、产品发布提示和学术论文创建。我翻译了所有的提示词，感兴趣可以参考研究或者本身就是学生和教师可以收藏一下。
 
@@ -11594,7 +11594,7 @@ AI 学生（学生评估 AI 输出并指导 AI）- GPT4这是一个角色扮演�
   </entry>
   <entry>
     <title>网站</title>
-    <url>//pages/ecc2c6/</url>
+    <url>/maxzhang_books//pages/ecc2c6/</url>
     <content><![CDATA[工具
 AntDesign Ant界面设计工具
 
@@ -11663,7 +11663,7 @@ FUTUREPEDIA 未来百科持续不断的更新目前在线或最新的AI人工智
   </entry>
   <entry>
     <title>KMCounter v3.2 使用热力图显示鼠标与键盘使用情况的工具</title>
-    <url>//pages/636251/</url>
+    <url>/maxzhang_books//pages/636251/</url>
     <content><![CDATA[KMCounter使用热力图显示鼠标与键盘使用情况的工具。
 用法
 运行后，KMCounter 将常驻托盘菜单进行统计，需要时点击托盘图标显示结果。
@@ -11705,7 +11705,7 @@ github
   </entry>
   <entry>
     <title>HTTP Downloader，一个简单的下载器</title>
-    <url>//pages/ef12d2/</url>
+    <url>/maxzhang_books//pages/ef12d2/</url>
     <content><![CDATA[
 
 
