@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>magic-api 没有 AI 接入？我给它写了一个 Skill | 耕田日记</title><meta name="author" content="MaxZhang"><meta name="copyright" content="MaxZhang"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="magic-api 没有 AI 接入？我给它写了一个 Skill 项目地址：https:&#x2F;&#x2F;github.com&#x2F;maxzhang666&#x2F;magic-api-scripts-skill  前几天我在 magic-api 的工作台里写一个查询接口，写到一半想到：这段脚本要是能让 AI 先起草就好了。可把需求发给 AI，它返回的脚本看着像模像样，一运行就报错；改对之后，我还得自己把它复制回工作台，建分">
+<meta property="og:type" content="article">
+<meta property="og:title" content="magic-api 没有 AI 接入？我给它写了一个 Skill">
+<meta property="og:url" content="https://maxzhang666.github.io/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/05.%E7%BB%99%20magic-api%20%E5%86%99%E4%B8%80%E4%B8%AA%20AI%20Skill/index.html">
+<meta property="og:site_name" content="耕田日记">
+<meta property="og:description" content="magic-api 没有 AI 接入？我给它写了一个 Skill 项目地址：https:&#x2F;&#x2F;github.com&#x2F;maxzhang666&#x2F;magic-api-scripts-skill  前几天我在 magic-api 的工作台里写一个查询接口，写到一半想到：这段脚本要是能让 AI 先起草就好了。可把需求发给 AI，它返回的脚本看着像模像样，一运行就报错；改对之后，我还得自己把它复制回工作台，建分">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://maxzhang666.github.io/maxzhang_books/img/cover-4.jpg">
+<meta property="article:published_time" content="2027-01-01T14:00:00.000Z">
+<meta property="article:modified_time" content="2027-01-01T14:15:06.591Z">
+<meta property="article:author" content="MaxZhang">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="Skill">
+<meta property="article:tag" content="magic-api">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://maxzhang666.github.io/maxzhang_books/img/cover-4.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "magic-api 没有 AI 接入？我给它写了一个 Skill",
+  "url": "https://maxzhang666.github.io/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/05.%E7%BB%99%20magic-api%20%E5%86%99%E4%B8%80%E4%B8%AA%20AI%20Skill/",
+  "image": "https://maxzhang666.github.io/maxzhang_books/img/cover-4.jpg",
+  "datePublished": "2027-01-01T14:00:00.000Z",
+  "dateModified": "2027-01-01T14:15:06.591Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "MaxZhang",
+      "url": "https://maxzhang666.github.io/maxzhang_books"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/maxzhang_books/img/favicon.ico"><link rel="canonical" href="https://maxzhang666.github.io/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/05.%E7%BB%99%20magic-api%20%E5%86%99%E4%B8%80%E4%B8%AA%20AI%20Skill/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/maxzhang_books/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/maxzhang_books/',
+  algolia: undefined,
+  localSearch: {"path":"/maxzhang_books/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"prismjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'magic-api 没有 AI 接入？我给它写了一个 Skill',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/maxzhang_books/img/avatar.jpg" onerror="this.onerror=null;this.src='/maxzhang_books/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/maxzhang_books/archives/"><div class="headline">文章</div><div class="length-num">84</div></a><a href="/maxzhang_books/tags/"><div class="headline">标签</div><div class="length-num">93</div></a><a href="/maxzhang_books/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/maxzhang_books/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/maxzhang_books/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/maxzhang_books/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/maxzhang_books/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/maxzhang_books/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/maxzhang_books/img/cover-4.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/maxzhang_books/"><span class="site-name">耕田日记</span></a><a class="nav-page-title" href="/maxzhang_books/"><span class="site-name">magic-api 没有 AI 接入？我给它写了一个 Skill</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/maxzhang_books/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/maxzhang_books/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/maxzhang_books/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/maxzhang_books/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/maxzhang_books/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">magic-api 没有 AI 接入？我给它写了一个 Skill</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2027-01-01T14:00:00.000Z" title="发表于 2027-01-01 22:00:00">2027-01-01</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2027-01-01T14:15:06.591Z" title="更新于 2027-01-01 22:15:06">2027-01-01</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/maxzhang_books/categories/AI%E6%89%8B%E8%AE%B0/">AI手记</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2330</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>10 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="magic-api-没有-AI-接入？我给它写了一个-Skill"><a href="#magic-api-没有-AI-接入？我给它写了一个-Skill" class="headerlink" title="magic-api 没有 AI 接入？我给它写了一个 Skill"></a>magic-api 没有 AI 接入？我给它写了一个 Skill</h1><blockquote>
+<p>项目地址：<a target="_blank" rel="noopener" href="https://github.com/maxzhang666/magic-api-scripts-skill">https://github.com/maxzhang666/magic-api-scripts-skill</a></p>
+</blockquote>
+<p>前几天我在 magic-api 的工作台里写一个查询接口，写到一半想到：这段脚本要是能让 AI 先起草就好了。可把需求发给 AI，它返回的脚本看着像模像样，一运行就报错；改对之后，我还得自己把它复制回工作台，建分组、建接口、填参数、保存。AI 帮不上忙，最后又变成我手写、手贴、手点。</p>
+<p>magic-api 是一个低代码 API 开发平台：接口不用写 Controller、Service 这些类，直接在网页工作台里用 magic-script 写脚本，SQL 嵌在脚本里，保存后就能调用。它把「写接口」的步骤压得很短，但工作台里没有 AI 入口，也没有一份给 AI 用的平台说明——<strong>它在 AI 协作这件事上是空的</strong>。</p>
+<p>于是我花几天时间写了一个开源 Skill：<strong>magic-api-scripts-skill</strong>，让 Claude、Copilot 这类 AI 能参与 magic-api 的开发。这里的 Skill 指一组给 AI 读的说明文件加可执行的脚本：AI 遇到相关任务时会先读入口说明，再按需打开里面的参考文档、调用里面的工具。一开始我也试过写一段很长的提示词，但 9 篇文档加两个脚本塞不进去，而且提示词没法在执行写操作前停下来等我确认——所以做成了 Skill。</p>
+<h2 id="让-AI-写-magic-api，卡在哪三步"><a href="#让-AI-写-magic-api，卡在哪三步" class="headerlink" title="让 AI 写 magic-api，卡在哪三步"></a>让 AI 写 magic-api，卡在哪三步</h2><p>把整个过程拆开看，卡住的地方有三个。</p>
+<h3 id="第一步：它写的-magic-script-跑不通"><a href="#第一步：它写的-magic-script-跑不通" class="headerlink" title="第一步：它写的 magic-script 跑不通"></a>第一步：它写的 magic-script 跑不通</h3><p>magic-script 长得像 JavaScript，但执行环境不一样。下面这些是我实际踩过的：</p>
+<table>
+<thead>
+<tr>
+<th>按 JS 的习惯写</th>
+<th>magic-script 里的实际情况</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>body.name</code> 读 query 参数</td>
+<td>参数名直接是变量 <code>name</code>；<code>body</code> 只有请求体能解析出非 null 时才有</td>
+</tr>
+<tr>
+<td><code>response.setStatus(400)</code> 返回错误</td>
+<td>没有这个方法；业务失败用 <code>exit 400, &#39;参数错误&#39;</code></td>
+</tr>
+<tr>
+<td><code>db.selectInt(&quot;select count(1)...&quot;)</code> 再手拼分页</td>
+<td>用 <code>db.page(sql)</code>，它会自己取 <code>page</code> &#x2F; <code>size</code>、自动 count</td>
+</tr>
+<tr>
+<td><code>&#39;%#{name}%&#39;</code> 做模糊查询</td>
+<td>引号里的 <code>#{}</code> 不解析，要写 <code>concat(&#39;%&#39;, #{name}, &#39;%&#39;)</code></td>
+</tr>
+<tr>
+<td><code>price::decimal</code> 转类型</td>
+<td>没有注册这个转换，返回 <code>null</code>；用 <code>price.asDecimal()</code></td>
+</tr>
+<tr>
+<td><code>[..].sort()</code> 排序</td>
+<td>无参调用会报错，要写 <code>sort((a,b)=&gt;a-b)</code></td>
+</tr>
+</tbody></table>
+<p>此外，magic-script 里没有 <code>console</code>、<code>require</code>、<code>fetch</code>、<code>Promise</code>、匿名函数，也没有 C 风格的 <code>for(;;)</code>。这些差异不写清楚，AI 只能按 JS 的经验去写，很容易踩在上面几处。</p>
+<h3 id="第二步：脚本写对了，也落不到平台上"><a href="#第二步：脚本写对了，也落不到平台上" class="headerlink" title="第二步：脚本写对了，也落不到平台上"></a>第二步：脚本写对了，也落不到平台上</h3><p>magic-api 的工作台背后有一组 HTTP 接口，可以建分组、建 &#x2F; 改接口、锁定、迁移、搜索。但这些接口在不同版本之间并不一致：</p>
+<ul>
+<li><strong>保存接口的请求体不同</strong>：2.2.2 是 <code>ROT13(Base64(JSON))</code> 加 <code>application/octet-stream</code>。用普通 JSON 提交时，Spring 会先按表单把请求体读走，接口收到空内容，只返回 <code>code:-1, message:null</code>。1.x 和比 2.2.2 更高的版本则是明文 JSON。</li>
+<li>接口选项字段：1.x 是 <code>option</code> 字符串，2.2.2 起是 <code>options</code> 数组。</li>
+<li>参数类型要写 <code>DataType</code> 的枚举名，是 <code>Integer</code> 而不是 <code>int</code>。</li>
+<li>删除、移动、锁定这类动作接口要发请求参数，发 JSON body 会被拒绝。</li>
+</ul>
+<p>这些细节靠猜不行。所以我把平台操作也写进了 Skill：先读 <code>/config.json</code> 拿到版本，再按对应版本的接口走。</p>
+<h3 id="第三步：就算都能做，也不敢全交给-AI"><a href="#第三步：就算都能做，也不敢全交给-AI" class="headerlink" title="第三步：就算都能做，也不敢全交给 AI"></a>第三步：就算都能做，也不敢全交给 AI</h3><p>每个部署的账号权限不一样：有的账号能建、能改、能锁，却不能删也不能解锁。AI 如果顺手「建个测试分组」→ 建接口 → 迁移 → 锁定，锁错了可能自己都解不开。而「调用已发布接口」会真的执行脚本——写库、扣库存、调外部接口，做了就撤不回来。</p>
+<h2 id="Skill-里有什么"><a href="#Skill-里有什么" class="headerlink" title="Skill 里有什么"></a>Skill 里有什么</h2><p>仓库不大，约 4400 行，分四块：</p>
+<pre class="line-numbers language-none"><code class="language-none">SKILL.md                # 入口：生命周期 + 硬约束 + 高频错误 + 路由表
+references&#x2F;             # 9 篇专题
+  syntax.md             # MagicScript 语法、与 JS 的差异、集合方法矩阵
+  context-and-result.md # 上下文变量、模块导入、返回值、exit&#x2F;assert 语义
+  sql-and-db.md         # db 模块、SQL 标记、动态标签、分页&#x2F;缓存&#x2F;事务
+  patterns.md           # 可直接抄的完整脚本模板
+  workbench-api.md      # 工作台 API 总册
+  workbench-api-1x.md   # 1.x 的差异
+  workbench-api-newer.md# 高于 2.2.2 的差异
+  compat-probe.md       # 兼容性探针
+  runtime-surface.md    # &#x2F;classes 只读枚举：这个部署实际有哪些模块
+scripts&#x2F;
+  magic_api_guard.py    # 唯一写入口：预览 → 批准 → 执行
+  magic_api_client.py   # 底层客户端 + 只读 CLI
+verify&#x2F;                 # 回归脚本，200 多条断言<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>上面三步的问题，分别对应 Skill 里的三块内容：</p>
+<table>
+<thead>
+<tr>
+<th>卡住的地方</th>
+<th>对应的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>按 JS 写 magic-script，跑不通</td>
+<td><code>syntax.md</code>、<code>sql-and-db.md</code>、<code>patterns.md</code> 和 17 条高频错误</td>
+</tr>
+<tr>
+<td>不会把脚本落到平台</td>
+<td>工作台 API 总册（加 1.x &#x2F; 更高版本两个分册）、<code>magic_api_client.py</code></td>
+</tr>
+<tr>
+<td>不敢让 AI 直接写、删</td>
+<td><code>magic_api_guard.py</code> 的预览、批准、范围限制和审计</td>
+</tr>
+</tbody></table>
+<p>整个 Skill 围绕一条生命周期组织：</p>
+<p><strong>探活 → 设计契约 → 写脚本 → 落库 → 验证 → 迭代 → 维护</strong></p>
+<p>写脚本只是其中一步。只有脚本、不落库，等于代码没提交；只会落库、不懂脚本，就会写出查不到数据的接口。</p>
+<p>几个我比较满意的设计：</p>
+<ul>
+<li><strong>先认版本</strong>：<code>GET {web}/config.json</code> 看 <code>version</code>，1.x 和 2.2.2+ 自动切换接口；比 2.2.2 更高的版本按 2.2.2 处理，只有实测有差异的几个点位单独说明。</li>
+<li><strong>让部署自己回答</strong>：部署可能装了插件、写了自定义模块，所以 Skill 里有 <code>/classes</code> 只读枚举和兼容性探针，不按文档猜。</li>
+<li><strong>17 条高频错误</strong>：全是实测踩过的，列了错误写法、正确写法和报错症状，AI 写之前先核对一遍。</li>
+</ul>
+<h2 id="写操作的门禁"><a href="#写操作的门禁" class="headerlink" title="写操作的门禁"></a>写操作的门禁</h2><p><code>magic_api_guard.py</code> 是唯一允许执行写操作的入口：</p>
+<ul>
+<li>读操作（<code>tree</code> &#x2F; <code>show</code> &#x2F; <code>search</code> &#x2F; <code>config</code>）直接放行；</li>
+<li>写操作（建 &#x2F; 改 &#x2F; 迁移）是 <code>write</code> 级：先出字段级 diff 和摘要（计划内容的 sha256 前 12 位），<strong>用户批准后</strong>把摘要传回去才执行；</li>
+<li>删除、锁定、调用已发布接口是 <code>destroy</code> 级：要显式 <code>--mode destroy</code>，默认模式连批准也不执行；</li>
+<li><code>--allow-group</code> 限定只能往指定分组写，防止顺手改到别的分组；</li>
+<li>授权码是一次性 nonce，「自己 import 客户端绕一下」也会失败；</li>
+<li>每次写操作记审计日志（<code>audit</code> 子命令可查）。</li>
+</ul>
+<p>一句话：<strong>AI 接入平台，不只是让它能写，还要让它只能在你允许的范围内、经过你批准地写。</strong></p>
+<h2 id="我怎么确认它是对的"><a href="#我怎么确认它是对的" class="headerlink" title="我怎么确认它是对的"></a>我怎么确认它是对的</h2><p>写 Skill 最怕「看起来对，跑起来错」。所以我没有只写文档：所有标「实测」的结论都配了断言，<code>verify/</code> 下有 5 组回归：</p>
+<ul>
+<li><code>bash verify/run.sh</code>：从 Maven Central 拉 jar，编译 <code>Verify.java</code>，59 条断言逐条验证语法和 SQL 行为；</li>
+<li><code>python3 verify/workbench_e2e.py</code>：起真实的 Spring Boot + magic-api 实例，走完建分组 → 建接口 → 调用 → 改 → 锁定 → 迁移 → 函数脚本 → 搜索 → 删除 → 多数据源，29 条；</li>
+<li><code>client_protocol.py</code>（39 条，协议分发）、<code>guard_test.py</code>（67 条，门禁 &#x2F; 探针 &#x2F; classes）、<code>client_e2e.py</code>（2.2.2 39 条、1.7.5 40 条，客户端生命周期）。</li>
+</ul>
+<p>加起来 200 多条断言。换版本后重跑一遍，就知道文档里哪几条过期了。</p>
+<h2 id="用起来是什么样"><a href="#用起来是什么样" class="headerlink" title="用起来是什么样"></a>用起来是什么样</h2><p>把仓库放进 AI 的 skills 目录，然后正常对话：</p>
+<pre class="line-numbers language-none"><code class="language-none">帮我写一个「按订单号查订单详情」的 magic-api 接口，放到 &#x2F;测试分组<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>AI 会先看当前部署的版本和模块，读对应的 reference，写好脚本；落库前把变更预览和摘要发给你，你同意后才执行，最后再调接口验证。</p>
+<p>项目地址：<a target="_blank" rel="noopener" href="https://github.com/maxzhang666/magic-api-scripts-skill">https://github.com/maxzhang666/magic-api-scripts-skill</a></p>
+<h2 id="一点感想"><a href="#一点感想" class="headerlink" title="一点感想"></a>一点感想</h2><p>做完这个 Skill，我最大的感受是：<strong>一个平台没有 AI 接入，缺的往往不是模型，而是三样东西——平台知识、操作通道、安全边界。</strong></p>
+<ul>
+<li><strong>平台知识</strong>：把文档、源码结论、踩过的坑，写成 AI 能读懂的文件；</li>
+<li><strong>操作通道</strong>：把平台的管理接口整理清楚，让 AI 能调；</li>
+<li><strong>安全边界</strong>：写操作有预览、有批准、有范围限制、有审计。</li>
+</ul>
+<p>这三样凑齐，不用改平台，也不用等官方出 AI 功能，AI 就能参与进来。Skill 是现阶段成本最低的做法：一堆 Markdown 加两个 Python 脚本，就能让 AI 在 magic-api 里干活。</p>
+<p>如果以后 magic-api 官方出了 AI 能力，或者有了 MCP，那当然更好；在那之前，这个 Skill 已经能帮我省掉大部分「复制粘贴 + 点界面」的时间。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://maxzhang666.github.io/maxzhang_books">MaxZhang</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://maxzhang666.github.io/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/05.%E7%BB%99%20magic-api%20%E5%86%99%E4%B8%80%E4%B8%AA%20AI%20Skill/">https://maxzhang666.github.io/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/05.%E7%BB%99%20magic-api%20%E5%86%99%E4%B8%80%E4%B8%AA%20AI%20Skill/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://maxzhang666.github.io/maxzhang_books" target="_blank">耕田日记</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/maxzhang_books/tags/AI/">AI</a><a class="post-meta__tags" href="/maxzhang_books/tags/magic-api/">magic-api</a><a class="post-meta__tags" href="/maxzhang_books/tags/Skill/">Skill</a></div><div class="post-share"><div class="social-share" data-image="/maxzhang_books/img/cover-4.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/maxzhang_books/elasticsearch/07.Elasticsearch/10.elasticsearch%208.4.1%20%E4%B8%80%E9%94%AE%E5%90%AF%E5%8A%A8%20docker-compose/" title="elasticsearch 8.4.1 一键启动 docker-compose"><img class="cover" src="/maxzhang_books/img/cover-2.jpg" onerror="onerror=null;src='/maxzhang_books/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">elasticsearch 8.4.1 一键启动 docker-compose</div></div><div class="info-2"><div class="info-item-1">部署步骤生成SSL证书生成CA证书 该命令会在当前目录下创建cert目录，并在其中生成名为 elastic-stack-ca.zip 的CA证书  docker run --rm -it \ -v $(pwd)/certs:/usr/share/elasticsearch/config/certificates \ elasticsearch:8.4.1 \ bin/elasticsearch-certutil ca --pem --out /usr/share/elasticsearch/config/certificates/elastic-stack-ca.zip  使用CA证书生成集群节点证书 将上一步的证书解压到ca文件夹中，然后使用下列命令生成集群证书有几个节点就生成几个证书(当然也可以生成一个证书共用，注意移除dns配置)  docker run --rm -it \ -v $(pwd)/certs:/usr/share/elasticsearch/config/certificates \ elasticsearch:8.4.1 \ bin/elasticsear...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/maxzhang_books/img/avatar.jpg" onerror="this.onerror=null;this.src='/maxzhang_books/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">MaxZhang</div><div class="author-info-description">记录学习、技术与折腾</div><div class="site-data"><a href="/maxzhang_books/archives/"><div class="headline">文章</div><div class="length-num">84</div></a><a href="/maxzhang_books/tags/"><div class="headline">标签</div><div class="length-num">93</div></a><a href="/maxzhang_books/categories/"><div class="headline">分类</div><div class="length-num">25</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/maxzhang666"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/maxzhang666" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #24292e;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">记录学习、技术与折腾。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#magic-api-%E6%B2%A1%E6%9C%89-AI-%E6%8E%A5%E5%85%A5%EF%BC%9F%E6%88%91%E7%BB%99%E5%AE%83%E5%86%99%E4%BA%86%E4%B8%80%E4%B8%AA-Skill"><span class="toc-number">1.</span> <span class="toc-text">magic-api 没有 AI 接入？我给它写了一个 Skill</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A9-AI-%E5%86%99-magic-api%EF%BC%8C%E5%8D%A1%E5%9C%A8%E5%93%AA%E4%B8%89%E6%AD%A5"><span class="toc-number">1.1.</span> <span class="toc-text">让 AI 写 magic-api，卡在哪三步</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E5%AE%83%E5%86%99%E7%9A%84-magic-script-%E8%B7%91%E4%B8%8D%E9%80%9A"><span class="toc-number">1.1.1.</span> <span class="toc-text">第一步：它写的 magic-script 跑不通</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E8%84%9A%E6%9C%AC%E5%86%99%E5%AF%B9%E4%BA%86%EF%BC%8C%E4%B9%9F%E8%90%BD%E4%B8%8D%E5%88%B0%E5%B9%B3%E5%8F%B0%E4%B8%8A"><span class="toc-number">1.1.2.</span> <span class="toc-text">第二步：脚本写对了，也落不到平台上</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E5%B0%B1%E7%AE%97%E9%83%BD%E8%83%BD%E5%81%9A%EF%BC%8C%E4%B9%9F%E4%B8%8D%E6%95%A2%E5%85%A8%E4%BA%A4%E7%BB%99-AI"><span class="toc-number">1.1.3.</span> <span class="toc-text">第三步：就算都能做，也不敢全交给 AI</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Skill-%E9%87%8C%E6%9C%89%E4%BB%80%E4%B9%88"><span class="toc-number">1.2.</span> <span class="toc-text">Skill 里有什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%99%E6%93%8D%E4%BD%9C%E7%9A%84%E9%97%A8%E7%A6%81"><span class="toc-number">1.3.</span> <span class="toc-text">写操作的门禁</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%88%91%E6%80%8E%E4%B9%88%E7%A1%AE%E8%AE%A4%E5%AE%83%E6%98%AF%E5%AF%B9%E7%9A%84"><span class="toc-number">1.4.</span> <span class="toc-text">我怎么确认它是对的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E8%B5%B7%E6%9D%A5%E6%98%AF%E4%BB%80%E4%B9%88%E6%A0%B7"><span class="toc-number">1.5.</span> <span class="toc-text">用起来是什么样</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E7%82%B9%E6%84%9F%E6%83%B3"><span class="toc-number">1.6.</span> <span class="toc-text">一点感想</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/05.%E7%BB%99%20magic-api%20%E5%86%99%E4%B8%80%E4%B8%AA%20AI%20Skill/" title="magic-api 没有 AI 接入？我给它写了一个 Skill"><img src="/maxzhang_books/img/cover-4.jpg" onerror="this.onerror=null;this.src='/maxzhang_books/img/404.jpg'" alt="magic-api 没有 AI 接入？我给它写了一个 Skill"/></a><div class="content"><a class="title" href="/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/05.%E7%BB%99%20magic-api%20%E5%86%99%E4%B8%80%E4%B8%AA%20AI%20Skill/" title="magic-api 没有 AI 接入？我给它写了一个 Skill">magic-api 没有 AI 接入？我给它写了一个 Skill</a><time datetime="2027-01-01T14:00:00.000Z" title="发表于 2027-01-01 22:00:00">2027-01-01</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/maxzhang_books/elasticsearch/07.Elasticsearch/10.elasticsearch%208.4.1%20%E4%B8%80%E9%94%AE%E5%90%AF%E5%8A%A8%20docker-compose/" title="elasticsearch 8.4.1 一键启动 docker-compose"><img src="/maxzhang_books/img/cover-2.jpg" onerror="this.onerror=null;this.src='/maxzhang_books/img/404.jpg'" alt="elasticsearch 8.4.1 一键启动 docker-compose"/></a><div class="content"><a class="title" href="/maxzhang_books/elasticsearch/07.Elasticsearch/10.elasticsearch%208.4.1%20%E4%B8%80%E9%94%AE%E5%90%AF%E5%8A%A8%20docker-compose/" title="elasticsearch 8.4.1 一键启动 docker-compose">elasticsearch 8.4.1 一键启动 docker-compose</a><time datetime="2025-05-12T14:34:40.000Z" title="发表于 2025-05-12 22:34:40">2025-05-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/maxzhang_books/uncategorized/04.AI%E6%89%8B%E8%AE%B0/04.tailwind%E6%A0%B7%E5%BC%8F%E5%B0%81%E8%A3%85/" title="tailwind样式封装"><img src="/maxzhang_books/img/cover-8.jpg" onerror="this.onerror=null;this.src='/maxzhang_books/img/404.jpg'" alt="tailwind样式封装"/></a><div class="content"><a class="title" href="/maxzhang_books/uncategorized/04.AI%E6%89%8B%E8%AE%B0/04.tailwind%E6%A0%B7%E5%BC%8F%E5%B0%81%E8%A3%85/" title="tailwind样式封装">tailwind样式封装</a><time datetime="2025-05-08T09:02:11.000Z" title="发表于 2025-05-08 17:02:11">2025-05-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/03.%E7%81%B5%E5%8A%A8%E5%B2%9B%E6%A0%B7%E5%BC%8F%E6%B5%AE%E5%8A%A8%E9%A1%B6%E9%83%A8%E5%AF%BC%E8%88%AA%E8%8F%9C%E5%8D%95/" title="灵动岛样式浮动顶部导航菜单"><img src="/maxzhang_books/img/cover-12.jpg" onerror="this.onerror=null;this.src='/maxzhang_books/img/404.jpg'" alt="灵动岛样式浮动顶部导航菜单"/></a><div class="content"><a class="title" href="/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/03.%E7%81%B5%E5%8A%A8%E5%B2%9B%E6%A0%B7%E5%BC%8F%E6%B5%AE%E5%8A%A8%E9%A1%B6%E9%83%A8%E5%AF%BC%E8%88%AA%E8%8F%9C%E5%8D%95/" title="灵动岛样式浮动顶部导航菜单">灵动岛样式浮动顶部导航菜单</a><time datetime="2025-04-30T04:17:18.000Z" title="发表于 2025-04-30 12:17:18">2025-04-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/02.JS%E6%AF%AB%E7%A7%92%E8%BD%AC%E6%97%A5%E6%9C%9F%E6%A0%BC%E5%BC%8F%20yyyy-mm-dd/" title="JS毫秒转日期格式 yyyy-mm-dd"><img src="/maxzhang_books/img/cover-1.jpg" onerror="this.onerror=null;this.src='/maxzhang_books/img/404.jpg'" alt="JS毫秒转日期格式 yyyy-mm-dd"/></a><div class="content"><a class="title" href="/maxzhang_books/AI%E6%89%8B%E8%AE%B0/04.AI%E6%89%8B%E8%AE%B0/02.JS%E6%AF%AB%E7%A7%92%E8%BD%AC%E6%97%A5%E6%9C%9F%E6%A0%BC%E5%BC%8F%20yyyy-mm-dd/" title="JS毫秒转日期格式 yyyy-mm-dd">JS毫秒转日期格式 yyyy-mm-dd</a><time datetime="2025-04-23T04:20:31.000Z" title="发表于 2025-04-23 12:20:31">2025-04-23</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2027 By MaxZhang</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/maxzhang_books/js/utils.js?v=5.7.3"></script><script src="/maxzhang_books/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/maxzhang_books/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>
