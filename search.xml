@@ -643,6 +643,1837 @@ AI 会先看当前部署的版本和模块，读对应的 reference，写好脚�
       </tags>
   </entry>
   <entry>
+    <title>页面内广告屏蔽检测</title>
+    <url>/maxzhang_books//pages/5b530e/</url>
+    <content><![CDATA[偶尔会做一些公众号之类的二维码放在网页里
+但是后来看到被广告插件给屏蔽了
+虽然理解，但还是很不舒服
+记录一个耍赖的思路、、
+
+
+入门-检测变量
+代码如下
+
+ad.js
+
+var ad_loaded = 1;
+
+
+index.js
+
+if (typeof (ad_loaded) === undefined) &#123;
+    //做些什么让网页不太正常的样子
+&#125;
+
+这样就是一个简单一些的检测方式了
+进阶-检测元素思路不变
+我们不在使用全局变量的方式
+首先分析广告拦截器的规则
+
+拦截指定目录内的文件的加载
+拦截指定文件的加载
+
+目前先记录这两种都检测方式
+我们只需要判断指定的元素在页面内是否有正常加载即可
+function checker() &#123;
+    //移动端不判断
+    if (/mobile|android/i.test(navigator.userAgent)) return;
+    window.comments &amp;&amp; window.comments.setAttribute("style", "!important");
+    var img = document.querySelector('a > img[src*="某个被拦截器拦截的目录或文件"]');
+    var isAdblocker = (typeof adblock === 'undefined');
+    if (
+        (img &amp;&amp; window.getComputedStyle(img).display === 'none') ||
+        (img &amp;&amp; window.getComputedStyle(img.parentElement).display === 'none')
+    ) &#123;
+        //获取页面主要的body容器
+        var sponsor = document.querySelector('#main-content');
+        var prompt = document.createElement('div');
+        prompt.style = 'border: 1px solid #c6c6c6;border-radius: 4px;background-color: #f5f2f0;padding: 15px; font-size: 14px;';
+        prompt.innerHTML = '&lt;p>您使用了广告拦截器，导致本站内容无法显示。&lt;/p>&lt;p>请将 本站 加入白名单，解除广告屏蔽后，刷新页面。谢谢。&lt;/p>';
+        //替换页面内容
+        sponsor.parentNode.replaceChild(prompt, sponsor);        
+    &#125;
+&#125;
+
+这样，就能基本保障页面的广告可以有效的加载啦
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+      <tags>
+        <tag>广告</tag>
+        <tag>google联盟</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>MySQL服务无法启动，错误代码1067</title>
+    <url>/maxzhang_books//pages/51b942/</url>
+    <content><![CDATA[偶然间一次服务器意外重启
+重启过后发现MySQL服务停止
+手动启动之，发现无法启动
+错误代码1067，进程意外终止
+
+
+遂开始排查问题，首先想到的可能就是my.ini文件出了问题
+但是已经忘了写过什么东西了，毕竟不是专业的运维
+先看看是什么错误吧，老路子 Windows事件查看器
+查看器中找到最近的MySQL的错误信息发现错误详情
+
+Windows 事件查看器–》Windows日志–》应用程序
+
+InnoDB: Attempted to open a previously opened tablespace. Previous tablespace mysql&#x2F;slave_worker_info uses space ID: 5 at filepath: .\mysql\slave_worker_info.ibd. Cannot open tablespace wxmp&#x2F;cm_visit_total which uses space ID: 5 at filepath: .\wxmp\cm_visit_total.ibd
+
+For more information, see Help and Support Center at http:&#x2F;&#x2F;www.mysql.com.  
+
+好像是因为重启造成了某个数据库文件异常打不开了 233333
+没怎么遇到过的问题，Google之。。。
+解决方案很多，用了最简单的一个
+在my.ini文件的[mysqld]节点下
+插入 innodb_force_recovery &#x3D; 1
+然后重启服务器，完成。。
+有些情况可能不奏效，具体情况具体分析，碰到的不多。
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+      <tags>
+        <tag>mysql</tag>
+        <tag>1067</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>sqlserver中字符串转义和一些特殊字符的处理</title>
+    <url>/maxzhang_books//pages/a6bb6d/</url>
+    <content><![CDATA[
+通常，我们为了防止程序SQL语句错误以及SQL注入，单引号必须经过处理。
+
+
+
+有2种办法：
+使用参数，比如SELECT * FROM yourTable WHERE name &#x3D; @name;
+
+如果不用参数，而用字符串拼接的话，单引号必须经过判断并替换，在数据库中，用2个单引号代表1个实际的单引号。所以，如果是拼接方式，需要用String.Replace(“’”, “””)来替换一下，将1个单引号替换为2个就没有问题了。
+
+
+一. SQL Injection及其防范的基本知识可能大家都知道，SQL注入主要是利用字符型参数输入的检查漏洞。
+比如说，程序中有这样的查询：
+string sql &#x3D; &quot;SELECT * FROM SiteUsers WHERE UserName&#x3D;&quot; + userName + &quot;&quot;; 
+其中的userName参数是从用户界面上输入的。
+如果是正常的输入，比如”Peter”，SQL语句会串接成：
+&quot;SELECT * FROM SiteUsers WHERE UserName&#x3D;Peter&quot;; 
+如果攻击者输入的是下面的字符串：
+&quot;xxx; DROP TABLE SiteUsers WHERE 1&#x3D;1 or UserName&#x3D;xxx&quot; 
+此时SQL语句会变成下面这个样子：
+&quot;SELECT * FROM SiteUsers WHERE UserName&#x3D;xxx; DROP TABLE SiteUsers WHERE 1&#x3D;1 or UserName&#x3D;xxx&quot;; 
+其结果，得到执行的是两个SQL语句，第二个语句的后果就比较严重了。
+防止注入的方法其实很简单，只要把用户输入的单引号变成双份就行了：
+string sql &#x3D; &quot;SELECT * FROM SiteUsers WHERE UserName&#x3D;&quot; + userName.Replace(&quot;&quot;,&quot;&quot;) + &quot;&quot;; 
+这样，如果输入的是上面那种恶意参数，整个SQL语句会变成：
+&quot;SELECT * FROM SiteUsers WHERE UserName&#x3D;xxx; DROP TABLE SiteUsers WHERE 1&#x3D;1 or UserName&#x3D;xxx&quot;; 
+被执行的还是一个SQL语句，整个粗体部分都成为参数值。一般的做法，是在程序中统一调用下面这样的共通函数，对参数进行处理：
+private string SafeSqlLiteral(string inputSQL) 
+&#123; 
+return inputSQL.Replace(&quot;&quot;, &quot;&quot;); 
+&#125; 
+
+由于很多人会疏忽这种单引号替换，所以真正安全的做法是使用参数化查询。
+
+二. 参数化查询在ADO.NET中，提供了一种参数化查询方法，可以替代上面这种拼接SQL语句的做法。
+参数化查询的具体实现是：
+（1）组织一个夹带参数名的SQL语句，作为SqlCommand的CommandText。
+（2）使用Parameters.Add方法设置参数值。
+（3）执行SqlCommand。（这个步骤跟上面那种拼接SQL的办法是一样的。）
+下面是一个例子：
+string sql &#x3D; &quot;SELECT T2.dep_code, T2.dep_name FROM DEP &quot;; 
+sql +&#x3D; &quot; WHERE T2.dep_name like (%+ @Param + %) &quot;; 
+SqlCommand sqlCommand &#x3D; new SqlCommand(sql,cn); 
+sqlCommand.Parameters.Add(new SqlParameter(&quot;Param&quot;, s)); 
+其中的@Param就是参数名，s则是用户输入的查询条件字串。
+
+注：Oracle查询语句参数用问号表示，不是”@参数名”的形式。
+
+使用这种参数化查询的办法，防止SQL注入的任务就交给ADO.Net了。
+如果在项目中统一规定必须使用参数化查询，就不用担心因个别程序员的疏忽导致的SQL注入漏洞了。
+但是，问题还没有完，SQL注入的漏洞是堵住了，但是查询结果的正确性，参数化查询并不能帮上什么忙。
+三. 通配符问题如果使用LIKE语句进行模糊查询，会有一些特殊的通配符问题。
+SQL Server的通配符包括下划线（_）和百分号（%），分别表示单个字符和任意多字符。
+如果用户输入参数中包括这些通配符，就会出现结果不正确的问题。
+比如说：
+WHERE T2.name like (%+ @Param + %) 
+如果用户输入下划线，他期待的结果应该是name字段值含有下划线的记录
+但是结果是所有记录都会被查询出来。
+输入百分号也是如此。
+为此，在将用户输入的内容作为参数值传入之前，必须进行通配符的转义处理（英文叫做Escape），也就是说，如果用户输入的查询条件中含有通配符，必须将这些字符作为数据而不是通配符来对待。
+在SQL Server的查询语句中，将通配符转义为普通数据的方法是用方括号括起来。
+比如说，如果想要查询带有下划线的字段，正确的写法是：
+WHERE T2.name like (%+ [_] + %) 
+同样，如果想要查询带有百分号的字段，正确的写法是：
+WHERE T2.name like (%+ [%] + %) 
+所以，即使使用参数化查询，也必须在将用户输入的内容当作参数值传入SqlCommand.Parameters之前，先进行下面的处理：
+s &#x3D; s.Replace(&quot;%&quot;, &quot;[%]&quot;); 
+s &#x3D; s.Replace(&quot;_&quot;, &quot;[_]&quot;); 
+四. 方括号问题如果你足够细心，可能发现了还有一个方括号问题。
+既然方括号是用来界定数据内容的，那么如果用户输入的查询参数本身就包括方括号时，会出现什么结果呢？
+根据用户的期望，如果输入一个方括号，查询结果中应该只包括那些字段值中含有方括号的记录。
+但是实验结果表明，如果是没有配成对的单个左方括号，查询时这个左方括号会被忽略。也就是说，下面这个语句：
+WHERE T2.name like (%+ [ + %) 
+等价于下面这个语句：
+WHERE T2.name like (%+ + %) 
+这将导致查询结果中包含表中的全部记录，就像没有任何过滤条件一样。
+为此，如果用户输入的查询条件中含有左方括号的话，还必须对左方括号进行转义：
+s &#x3D; s.Replace(&quot;[&quot;, &quot;[[]&quot;); 
+
+注：右方括号没有这个问题。
+
+五. 其他注意事项按照微软的建议，凡是有可能导致问题的输入，可以在UI部分就进行检查并拒掉。
+这些可疑输入包括：
+
+分号（；）：多个查询语句之间的分隔符，注入攻击时的恶意查询语句往往就是第二个查询语句。
+单引号（）：字符串数据分隔符，这是最危险的，前面已经讨论了。
+注释符（–或者&#x2F;，&#x2F;）：有些数据库可以利用注释设置一些查询引擎的行为，比如如何利用索引等。
+xp_：扩展存储过程的前缀，SQL注入攻击得手之后，攻击者往往会通过执行xp_cmdshell之类的扩展存储过程，获取系统信息，甚至控制、破坏系统。
+
+
+六、结论为了防止SQL注入，同时避免用户输入特殊字符时查询结果不准确的问题，应该做两件事：
+
+使用参数化查询。
+在使用用户输入的字符串数据设置查询参数值之前，首先调用下面的共通处理函数：
+
+private static string ConvertSql(string sql) 
+&#123; 
+&#x2F;&#x2F;sql &#x3D; sql.Replace(&quot;&quot;, &quot;&quot;); &#x2F;&#x2F; ADO.NET已经做了，不要自己做 
+sql &#x3D; sql.Replace(&quot;[&quot;, &quot;[[]&quot;); &#x2F;&#x2F; 这句话一定要在下面两个语句之前，否则作为转义符的方括号会被当作数据被再次处理 
+sql &#x3D; sql.Replace(&quot;_&quot;, &quot;[_]&quot;); 
+sql &#x3D; sql.Replace(&quot;%&quot;, &quot;[%]&quot;); 
+return sql; 
+&#125;
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+      <tags>
+        <tag>sqlserver</tag>
+        <tag>sql</tag>
+        <tag>转义</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>php与Git下基于webhook的自动化部署</title>
+    <url>/maxzhang_books//pages/baf96d/</url>
+    <content><![CDATA[前言2018年第一篇文章，没啥技术含量，权当笔记
+我们一般都会用git或者svn来管理我们的代码
+每次代码更新后还要手动的去把服务器上的代码也更新一遍
+项目小了还好  项目大了着实浪费时间
+
+
+要是服务器上的代码也能像git那样增量更新就好了
+今天就说说如何通过webhook的形式来让服务器自动拉取我们push的代码
+原理现在的Git服务器一般都会有个webhook服务
+什么意思呢？
+就是我们在执行了push、merge等一系列的操作的时候
+Git服务器会发送一个请求到我们指定的URL
+并且会把此次动作的相关数据也发送过去
+例这里我们使用开源中国的码云演示
+在帮助文档中可以看到
+当我们发生push之类的操作的时候
+Git服务器会像我们指定的url发送以下数据
+&#123;
+    &quot;before&quot;: &quot;fb32ef5812dc132ece716a05c50c7531c6dc1b4d&quot;, 
+    &quot;after&quot;: &quot;ac63b9ba95191a1bf79d60bc262851a66c12cda1&quot;, 
+    &quot;ref&quot;: &quot;refs&#x2F;heads&#x2F;master&quot;, 
+    &quot;user_id&quot;: 13,
+    &quot;user_name&quot;: &quot;123&quot;, 
+    &quot;user&quot;: &#123;
+      &quot;name&quot;: &quot;123&quot;,
+      &quot;username&quot;: &quot;test123&quot;,
+      &quot;url&quot;: &quot;https:&#x2F;&#x2F;gitee.com&#x2F;oschina&quot;
+    &#125;, 
+    &quot;repository&quot;: &#123;
+        &quot;name&quot;: &quot;webhook&quot;, 
+        &quot;url&quot;: &quot;http:&#x2F;&#x2F;git.oschina.net&#x2F;oschina&#x2F;webhook&quot;, 
+        &quot;description&quot;: &quot;&quot;, 
+        &quot;homepage&quot;: &quot;https:&#x2F;&#x2F;gitee.com&#x2F;oschina&#x2F;webhook&quot;
+    &#125;, 
+    &quot;commits&quot;: [
+        &#123;
+            &quot;id&quot;: &quot;ac63b9ba95191a1bf79d60bc262851a66c12cda1&quot;, 
+            &quot;message&quot;: &quot;1234 bug fix&quot;, 
+            &quot;timestamp&quot;: &quot;2016-12-09T17:28:02 08:00&quot;, 
+            &quot;url&quot;: &quot;https:&#x2F;&#x2F;gitee.com&#x2F;oschina&#x2F;webhook&#x2F;commit&#x2F;ac63b9ba95191a1bf79d60bc262851a66c12cda1&quot;, 
+            &quot;author&quot;: &#123;
+                &quot;name&quot;: &quot;123&quot;, 
+                &quot;email&quot;: &quot;123@123.com&quot;, 
+                &quot;time&quot;: &quot;2016-12-09T17:28:02 08:00&quot;
+            &#125;
+        &#125;
+    ], 
+    &quot;total_commits_count&quot;: 1, 
+    &quot;commits_more_than_ten&quot;: false, 
+    &quot;project&quot;: &#123;
+        &quot;name&quot;: &quot;webhook&quot;, 
+        &quot;path&quot;: &quot;webhook&quot;, 
+        &quot;url&quot;: &quot;https:&#x2F;&#x2F;gitee.com&#x2F;oschina&#x2F;webhook&quot;, 
+        &quot;git_ssh_url&quot;: &quot;git@gitee.com:oschina&#x2F;webhook.git&quot;, 
+        &quot;git_http_url&quot;: &quot;https:&#x2F;&#x2F;gitee.com&#x2F;oschina&#x2F;webhook.git&quot;, 
+        &quot;git_svn_url&quot;: &quot;svn:&#x2F;&#x2F;gitee.com&#x2F;oschina&#x2F;webhook&quot;, 
+        &quot;namespace&quot;: &quot;oschina&quot;, 
+        &quot;name_with_namespace&quot;: &quot;oschina&#x2F;webhook&quot;, 
+        &quot;path_with_namespace&quot;: &quot;oschina&#x2F;webhook&quot;, 
+        &quot;default_branch&quot;: &quot;master&quot;
+    &#125;, 
+    &quot;hook_name&quot;: &quot;push_hooks&quot;, 
+    &quot;password&quot;: &quot;pwd&quot;
+&#125;
+
+于是乎，我们就可以拿这些数据来做做文章了
+准备
+一个git仓库
+安装了web服务器与git支持的服务器
+
+步骤服务器篇1.首先我们需要为www用户创建一个ssh密钥
+切换到www用户下并生成一个rsa密钥
+su - www
+ssh-keygen -t rsa
+密钥一般生成在 &#x3D;&#x3D;&#x2F;var&#x2F;www&#x2F;.ssh&#x2F;&#x3D;&#x3D; 这个路径下
+文件名为 id_rsa
+
+创建一个可供Git服务器通知的页面
+
+网站的建立这里不再敷述
+文件内容如下
+&lt;?php
+&#x2F;&#x2F;git webhook 自动部署脚本
+&#x2F;&#x2F;项目存放物理路径
+$path &#x3D; &quot;你的项目部署路径&quot;;
+$requestBody &#x3D; file_get_contents(&quot;php:&#x2F;&#x2F;input&quot;);
+if (empty($requestBody)) &#123;
+    die(&#39;send fail&#39;);
+&#125;
+$content &#x3D; json_decode($requestBody, true);
+&#x2F;&#x2F;若是主分支且提交数大于0
+if ($content[&#39;ref&#39;]&#x3D;&#x3D;&#39;refs&#x2F;heads&#x2F;master&#39; &amp;&amp; $content[&#39;total_commits_count&#39;]&gt;0) &#123;
+    $res &#x3D; shell_exec(&quot;cd &#123;$path&#125; &amp;&amp; git pull 2&gt;&amp;1&quot;);&#x2F;&#x2F;以www用户运行
+    $res_log &#x3D; &#39;-------------------------&#39;.PHP_EOL;
+    $res_log .&#x3D; $content[&#39;user_name&#39;] . &#39; 在&#39; . date(&#39;Y-m-d H:i:s&#39;) . &#39;向&#39; . $content[&#39;repository&#39;][&#39;name&#39;] . &#39;项目的&#39; . $content[&#39;ref&#39;] . &#39;分支push了&#39; . $content[&#39;total_commits_count&#39;] . &#39;个commit：&#39; . PHP_EOL;
+    $res_log .&#x3D; $res.PHP_EOL;
+    file_put_contents(&quot;git-webhook.txt&quot;, $res_log, FILE_APPEND);&#x2F;&#x2F;追加写入
+&#125;
+echo &#39;很棒:&#39;.date(&#39;y-m-d H:i:s&#39;);
+
+以上代码相信都可以看懂
+Git发送过来的数据相当丰富
+我们可以用这些数据来做些过滤来决定是否需要更新服务器上的本地代码
+代码库篇
+创建代码仓库
+
+创建方法这里不在敷述2. 添加ssh密钥
+在项目管理中把上面步骤第一步中得到的ssh密钥添加到仓库的部署密钥中
+这样我们的web服务器就有了拉取代码的权限3.添加hook路径
+同样在项目管理中添加webhook链接
+这里可以添加一个密码，我偷懒这里没加
+需要加的话可以在hook文件中添加一个验证
+可以防止被恶意访问
+联合最后我们需要在我们的部署目录先把git初始化一次
+su - www
+git clone git仓库地址 项目部署地址
+
+然后我们往git仓库中提交一次代码更新
+稍等一下
+如果一切正常的话我们的项目目录就会自动拉取你刚才提交的代码了
+
+在hook路径中也有log记录
+不需要的话可以把代码注释掉
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+      <tags>
+        <tag>webhook</tag>
+        <tag>自动化部署</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>基于laravel的微博第三方登陆</title>
+    <url>/maxzhang_books//pages/13c5e0/</url>
+    <content><![CDATA[简介现在的网站大部分都包含有社会化登陆系统
+这里介绍一下laravel中基于Socialite扩展包的微博登陆接入
+
+
+Socialite(翻译自官方文档)安装1.Composer安装方式，这里推荐composer安装方式
+Composer require socialiteproviders&#x2F;weibo
+
+2.注册服务提供者 Service Provider
+如果你已经安装过其他的，需要先从 &#x3D;&#x3D;config\app.php&#x3D;&#x3D; 中 &#x3D;&#x3D;Providers&#x3D;&#x3D; 移除  &#x3D;&#x3D;Laravel\Socialite\SocialiteServiceProvider&#x3D;&#x3D;
+
+在 &#x3D;&#x3D;config\app.php&#x3D;&#x3D; 中的 &#x3D;&#x3D;Providers&#x3D;&#x3D; 添加 &#x3D;&#x3D;\SocialiteProviders\Manager\ServiceProvider::class&#x3D;&#x3D;
+
+
+&#39;providers&#39; &#x3D;&gt; [
+    &#x2F;&#x2F; 移除 &#39;Laravel\Socialite\SocialiteServiceProvider&#39;,
+    \SocialiteProviders\Manager\ServiceProvider::class, 
+];
+
+3.添加Socialite门面(Facades)
+&#x3D;&#x3D;config\app.php&#x3D;&#x3D; 中的 &#x3D;&#x3D;aliases&#x3D;&#x3D; 添加 &#x3D;&#x3D;Laravel\Socialite\Facades\Socialite::class&#x3D;&#x3D;
+
+&#39;aliases&#39; &#x3D;&gt; [
+    &#39;Socialite&#39; &#x3D;&gt; Laravel\Socialite\Facades\Socialite::class,
+];
+3.添加事件监听器
+在 &#x3D;&#x3D;&#x2F;Providers&#x2F;EventServiceProvider&#x3D;&#x3D; 中的 &#x3D;&#x3D;listen&#x3D;&#x3D; 添加 &#x3D;&#x3D;SocialiteProviders\Manager\SocialiteWasCalled&#x3D;&#x3D;
+
+在 &#x3D;&#x3D;SocialiteProviders\Manager\SocialiteWasCalled[]&#x3D;&#x3D; 创建监视者
+
+添加的监视器为 &#x3D;&#x3D;’SocialiteProviders\Weibo\WeiboExtendSocialite@handle’&#x3D;&#x3D;
+
+
+protected $listen &#x3D; [
+    \SocialiteProviders\Manager\SocialiteWasCalled::class &#x3D;&gt; [
+        &#39;SocialiteProviders\Weibo\WeiboExtendSocialite@handle&#39;,
+    ],
+];
+4.添加配置信息接着是为第三方登陆提供基本的服务凭据
+
+这些信息你可以放在 &#x3D;&#x3D;config&#x2F;service.php&#x3D;&#x3D; 中
+也可以放在env文件中
+
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+        <category>Php</category>
+      </categories>
+      <tags>
+        <tag>laravel</tag>
+        <tag>三方登陆</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Laravel中导入自己的类库</title>
+    <url>/maxzhang_books//pages/0446f1/</url>
+    <content><![CDATA[laravel 5 如何导入自己所创建的类
+首先在app下创建一个xxx文件(我的命名为ddl),并在里面创建一个Classes文件夹(不能命名为 class 会与系统的定义有冲突),最后在里面创建一个department.php文件用来定义类。目录文件app\DDL\Classes
+
+
+
+那么如何导入自己所定义的这个类呢。第一种方法。在composer.json中的”psr-4”中加入
+&quot;DDL\\&quot;:&quot;app&#x2F;DDL&#x2F;&quot;
+
+然后在终端执行以下语句，用来加载路径.
+composer dump-autoload
+
+当执行了以上操作以后，便可以直接引入自己类所在的文件路径了。
+use DDL\Classes\Department;
+
+第二种方法。
+首先，文件夹以及文件路径如上图(第一种方法)所示.
+在bootstrap&#x2F;autoload.php中加载你类所在的路径.
+require __DIR__.&#39;&#x2F;..&#x2F;app&#x2F;DDL&#x2F;Classes&#x2F;Department.php&#39;;
+如果还有其他的简便方法，谢谢指出，共同学习。
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+        <category>Php</category>
+      </categories>
+      <tags>
+        <tag>laravel</tag>
+        <tag>类库</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>linux环境下安装PHP扩展swoole</title>
+    <url>/maxzhang_books//pages/7444ff/</url>
+    <content><![CDATA[swoole linux环境下的安装最近在折腾一个伪直播页面，需求中有用到评论
+开始在想直接ajax直接实现，不过想了想觉得对数据库读写太过频繁
+而且对服务器压力也挺大的
+
+百度一番发现了这么个东西
+简介
+Swoole可以广泛应用于互联网、移动通信、企业软件、网络游戏、物联网、车联网、智能家庭等领域。 使用PHP+Swoole作为网络通信框架，可以使企业IT研发团队的效率大大提升，更加专注于开发创新产品。
+
+
+Swoole底层内置了异步非阻塞、多线程的网络IO服务器。PHP程序员仅需处理事件回调即可，无需关心底层。与Nginx&#x2F;Tornado&#x2F;Node.js等全异步的框架不同，Swoole既支持全异步，也支持同步。
+
+
+Swoole是开源免费的自由软件，授权协议是Apache2.0。企业和开发者均可免费使用Swoole的代码，并且在Swoole之上所作的修改可用于商业产品，无需开源。
+
+以上是摘自swoole官网的原话，废话不多说，我们进入正题
+关于环境支持我们从官网了解到swoole仅支持linux&#x2F;freebsd&#x2F;mac
+即是说不知windows系统，如果你非要在win下使用的话，请装虚拟机(得不偿失)
+安装方案一swoole目前已经加入php的官方扩展库
+即是说它已经是PHP的一枚扩展了
+所以我们这里可以使用一种更便捷的安装方式
+pecl install swoole
+
+不过这种方式需要本机的phpize支持
+这里我没有使用这种方式，具体的问题跟流程就不说了
+总之它需要你前置phpize支持
+这种方式安装结束后需要在php.ini文件中添加扩展
+extension&#x3D;swoole.so
+
+方案二首先我们需要下载swoole到我们本地
+这里我偷懒直接下到本地在传到服务器上了
+在linux下cd到目标目录里
+ .&#x2F;configure --with-php-config&#x3D;&#x2F;usr&#x2F;bin&#x2F;php-config
+ &#x2F;&#x2F;这里(&#x2F;usr&#x2F;bin&#x2F;php-config)是你的php-config文件的路径
+ 
+
+sudo make
+
+sudo make install
+
+这一步如果没有报错的话就安装成功了(仿佛说了句废话)
+安装好后我们来测试一下是否安装成功
+php -m
+
+如果能看到swoole就表示安装成功了
+好了就先到这吧- -
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+        <category>PHP</category>
+      </categories>
+      <tags>
+        <tag>Linux</tag>
+        <tag>Swoole</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Memcache PHP 使用笔记</title>
+    <url>/maxzhang_books//pages/90ad20/</url>
+    <content><![CDATA[Memcache PHP 使用笔记最近在做网站迁移
+看到之前的一个网站目录下Cache文件里上万的缓存文件真是害怕
+新的服务器上配置了memcache扩展
+
+
+于是乎准备折腾一下看看能不能把之前的文件缓存升级为Memcache
+查了下Memcache的相关文档
+这里我们用到3个主要函数
+Connect(host,port)Memcache的服务端连接函数
+第一个参数是Memcache服务器地址
+第二参数是Memcache的端口号（为Memcache服务默认监听端口）
+会返回一个bool值来告诉你是否连接成功
+例
+$mem &#x3D; new Memcache;  
+$mem-&gt;connect(&quot;127.0.0.1&quot;, 11211);&#x2F;&#x2F;11211为Memcache服务默认监听端口
+
+Set(key,value,type,time)保存一个数据到Memcache服务器上
+第一个参数是数据的key，用来定位一个数据（索引）
+第二个参数是需要保存的数据内容，这里是一个字符串
+第三个参数是一个标记，一般设置为0或者MEMCACHE_COMPRESSED（压缩）
+第四个参数是数据的有效期，单位是秒，如果设置为0，则是永远有效
+例
+$mem &#x3D; new Memcache;  
+$mem-&gt;connect(&quot;127.0.0.1&quot;, 11211);
+$mem-&gt;set(md5($key), $value, 0, $expire);
+这里为了去重我把键名用md5加密了一遍
+还有一个add跟replace方法就不在介绍了
+Get(key)从Memcache服务器端获取一条数据
+它只有一个参数，就是需要获取数据的key例
+$mem &#x3D; new Memcache;  
+$mem-&gt;connect(&quot;127.0.0.1&quot;, 11211);
+$mem-&gt;set(md5($key), $value, 0, $expire);
+$val &#x3D; $mem-&gt;get(md5($key));
+
+然后我们就可以拿着这个值为所欲为了
+另外在介绍两个函数，我是不常用
+delete(key)
+删除指定的数据
+flush();
+清空Memcache服务器内的所以数据
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+        <category>PHP</category>
+      </categories>
+      <tags>
+        <tag>Memcache</tag>
+        <tag>缓存</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Linux中的cron计划任务配置详解</title>
+    <url>/maxzhang_books//pages/f3c6cf/</url>
+    <content><![CDATA[cron来源于希腊单词chronos（意为“时间”）
+这里指Linux系统下一个自动执行指定任务的程序（计划任务）
+
+
+1. crontab命令选项代码如下:
+#crontab -u &lt;-l, -r, -e&gt;
+
+-u指定一个用户
+-l列出某个用户的任务计划
+-r删除某个用户的任务
+-e编辑某个用户的任务
+2. cron文件语法与写法可用crontab -e命令来编辑
+编辑的是&#x2F;var&#x2F;spool&#x2F;cron下对应用户的cron文件
+也可以直接修改&#x2F;etc&#x2F;crontab文件
+具体格式如下：
+Minute Hour Day Month Week command
+分钟 小时 天 月 星期 命令
+0-59 0-23 1-31 1-12 0-6 command
+
+每个字段代表的含义如下：
+
+Minute 每个小时的第几分钟执行该任务
+Hour 每天的第几个小时执行该任务
+Day 每月的第几天执行该任务
+Month 每年的第几个月执行该任务
+DayOfWeek 每周的第几天执行该任务，0表示周日
+Command 指定要执行的程序 、脚本或命令
+
+在这些字段里，除了“Command”是必须指定的字段以外，其它字段皆为可选
+对于不指定的字段，要用“*”来填补其位置。
+3. 几个特殊符号的含义
+“*”代表取值范围内的数字,
+“&#x2F;”代表”每”,
+“-”代表从某个数字到某个数字,
+“,”分开几个离散的数字
+
+4. 关于cron配置文件&#x2F;etc&#x2F;crontabcron 的主配置文件是 &#x2F;etc&#x2F;crontab，它包括下面几行：
+SHELL&#x3D;&#x2F;bin&#x2F;bash
+PATH&#x3D;&#x2F;sbin:&#x2F;bin:&#x2F;usr&#x2F;sbin:&#x2F;usr&#x2F;bin
+MAILTO&#x3D;root
+HOME&#x3D;&#x2F;
+# run-parts
+01 * * * * root run-parts &#x2F;etc&#x2F;cron.hourly
+02 4 * * * root run-parts &#x2F;etc&#x2F;cron.daily
+22 4 * * 0 root run-parts &#x2F;etc&#x2F;cron.weekly
+42 4 1 * * root run-parts &#x2F;etc&#x2F;cron.monthly
+
+前四行是用来配置 cron 任务运行环境的变量：
+SHELL 变量的值指定shell 环境（此处默认为 bash shell）
+PATH 变量定义用来执行命令的程序路径
+cron 任务的输出被邮寄给 MAILTO 变量定义的用户名，如果 MAILTO 变量被定义为空白字符串（MAILTO&#x3D;””），电子邮件就不会被寄出
+HOME 变量可以用来设置在执行命令或脚本时使用的主目录。
+如在 &#x2F;etc&#x2F;crontab 文件中run-parts部分所示
+它使用 run-parts 脚本来执行存在于 &#x2F;etc&#x2F;cron.hourly、&#x2F;etc&#x2F;cron.daily、&#x2F;etc&#x2F;cron.weekly 和 &#x2F;etc&#x2F;cron.monthly 目录中的脚本，这些脚本被相应地按照预设时间在每小时、每日、每周、或每月执行。这些目录中的文件应该是 shell 脚本，并且具有可执行权限(chmod +x filename)。
+如果某 cron 任务需要根据调度来执行，而不是每小时、每日、每周、或每月地执行，它可以被添加到&#x2F;etc&#x2F;cron.d目录中。该目录中的所有文件使用和 &#x2F;etc&#x2F;crontab 中一样的语法。
+每次编辑完某个用户的cron设置后，cron自动在&#x2F;var&#x2F;spool&#x2F;cron下生成一个与此用户同名的文件，此用户的cron信息都记录在这个文件中，这个文件是不可以直接编辑的，只可以用crontab -e 来编辑。
+cron启动后每过一份钟读一次这个文件，检查是否要执行里面的命令。因此此文件修改后不需要重新启动cron服务。
+5. 常见cron示例参考
+5  * * * * ls 指定每小时的第5分钟执行一次ls命令
+30 5 * * * ls 指定每天的 5:30 执行ls命令
+30 7 8 * * ls 指定每月8号的7：30分执行ls命令
+30 5 8 6 * ls 指定每年的6月8日5：30执行ls命令
+30 6 * * 0 ls 指定每星期日的6:30执行ls命令[注：0表示星期天，1表示星期1，以此类推，也可以用英文来表示，sun表示星期天，mon表示星期一等。]30 3 10,20 * * ls 每月10号及20号的3：30执行ls命令[注：“，”用来连接多个不连续的时段]
+25 8-11 * * * ls 每天8-11点的第25分钟执行ls命令[注：“-”用来连接连续的时段]
+*&#x2F;15 * * * * ls 每15分钟执行一次ls命令 [即每个小时的第0 15 30 45 60分钟执行ls命令 ]
+30 6 *&#x2F;10 * * ls 每个月中，每隔10天6:30执行一次ls命令[即每月的1、11、21、31日是的6：30执行一次ls命令 ]每天7：50以root 身份执行&#x2F;etc&#x2F;cron.daily目录中的所有可执行文件
+50 7 * *  * root run-parts  &#x2F;etc&#x2F;cron.daily [ 注：run-parts参数表示，执行后面目录中的所有可执行文件第10、20、30分钟输出到&#x2F;tmp&#x2F;cron1.txt：
+10,20,30 * * * * echo “第10、20、30分钟输出一次” &gt;&gt; &#x2F;tmp&#x2F;cron1.txt以用户root的身份每两小时就运行某个程序：
+0 *&#x2F;2 * * * root &#x2F;usr&#x2F;bin&#x2F;somecommand &gt;&gt; &#x2F;dev&#x2F;null 2&gt;&amp;1
+
+6. 特别提示A、cron配置文件路径
+#vi &#x2F;etc&#x2F;crontabB、重启cron的方法
+#&#x2F;etc&#x2F;rc.d&#x2F;init.d&#x2F;crond restart
+Usage: &#x2F;etc&#x2F;rc.d&#x2F;init.d&#x2F;crond &#123;start|stop|status|reload|restart|condrestart&#125;
+
+C、别忘了将脚本改成可执行
+chmod +x filename
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>Linux</tag>
+        <tag>Cron</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>SpringMvc验证框架Validation用法及@Validated和@Valid区别</title>
+    <url>/maxzhang_books//pages/496b1a/</url>
+    <content><![CDATA[Valid注解介绍@Valid 注解类型的使用:
+
+@Null
+限制只能为null
+
+@NotNull
+限制必须不为null
+
+@AssertFalse
+限制必须为false
+
+@AssertTrue
+限制必须为true
+
+@DecimalMax(value)
+限制必须为一个不大于指定值的数字
+
+@DecimalMin(value)
+限制必须为一个不小于指定值的数字
+
+@Digits(integer,fraction)
+限制必须为一个小数，且整数部分的位数不能超过integer，小数部分的位数不能超过fraction
+
+@Future
+限制必须是一个将来的日期
+
+@Max(value)
+限制必须为一个不大于指定值的数字
+
+@Min(value)
+限制必须为一个不小于指定值的数字
+
+@Past
+限制必须是一个过去的日期
+
+@Pattern(value)
+限制必须符合指定的正则表达式
+
+@Size(max,min)
+限制字符长度必须在min到max之间
+
+@Past
+验证注解的元素值（日期类型）比当前时间早
+
+@NotEmpty
+验证注解的元素值不为null且不为空（字符串长度不为0、集合大小不为0）
+
+@NotBlank
+验证注解的元素值不为空（不为null、去除首位空格后长度为0），不同于@NotEmpty，@NotBlank只应用于字符串且在比较时会去除字符串的空格
+
+@Email
+验证注解的元素值是Email，也可以通过正则表达式和flag指定自定义的email格式
+注意，不要错用了异常类型，比如在int上不可用@size
+Validation的特殊用法基本用法不说了，网上例子很多，这里主要介绍下比较特殊情况下使用的方法。
+
+分组
+
+有的时候，我们对一个实体类需要有多中验证方式，在不同的情况下使用不同验证方式，比如说对于一个实体类来的id来说，保存的时候是不需要的，对于更新时是必须的，可以如下配置：
+public class UserModel &#123;
+
+	@NotNull(message = "&#123;id.empty&#125;", groups = &#123; First.class &#125;)
+	private int id;
+
+	@NotNull(message = "&#123;username.empty&#125;", groups = &#123; First.class, Second.class &#125;)
+	private String username;
+
+	@NotNull(message = "&#123;content.empty&#125;", groups = &#123; First.class, Second.class &#125;)
+	private String content;
+
+	public int getId() &#123;
+		return id;
+	&#125;
+
+	public void setId(int id) &#123;
+		this.id = id;
+	&#125;
+
+	public String getUsername() &#123;
+		return username;
+	&#125;
+
+	public void setUsername(String username) &#123;
+		this.username = username;
+	&#125;
+
+	public String getContent() &#123;
+		return content;
+	&#125;
+
+	public void setContent(String content) &#123;
+		this.content = content;
+	&#125;
+&#125;
+public interface First &#123;
+&#125;
+
+public interface Second &#123;
+&#125;
+通过 groups 对验证进行分组
+&#x3D;&#x3D;在不同的Action中标记不同的验证分组可以达到验证部分属性目的&#x3D;&#x3D;
+在controler中的代码如下：
+@RequestMapping(value = "/save.action", method = RequestMethod.POST)
+public String save(@Validated( &#123; Second.class &#125;) UserModel userModel, BindingResult result) &#123;
+	if (result.hasErrors()) &#123;
+		return "validate/error";
+	&#125;
+	return "redirect:/success";
+&#125;
+
+@RequestMapping(value = "/update.action", method = RequestMethod.POST)
+public String update(@Validated( &#123; First.class, Second.class &#125;) UserModel user, BindingResult result) &#123;
+	if (result.hasErrors()) &#123;
+		return "validate/error";
+	&#125;
+	return "redirect:/success";
+&#125;
+
+
+组序列
+
+默认情况下，不同组别的约束验证是无序的，然而在某些情况下，约束验证的顺序却很重要，如下面两个例子：
+（1）第二个组中的约束验证依赖于一个稳定状态来运行，而这个稳定状态是由第一个组来进行验证的。
+（2）某个组的验证比较耗时，CPU 和内存的使用率相对比较大，最优的选择是将其放在最后进行验证。因此，在进行组验证的时候尚需提供一种有序的验证方式，这就提出了组序列的概念。
+一个组可以定义为其他组的序列，使用它进行验证的时候必须符合该序列规定的顺序。在使用组序列验证的时候，如果序列前边的组验证失败，则后面的组将不再给予验证。
+下例中声明了组 GroupA.class，GroupB.class 和 Group.class，其中 default，GroupA，GroupB 均为 Group 的序列。
+public interface GroupA &#123;
+&#125;
+
+public interface GroupB &#123;
+&#125;
+
+@GroupSequence( &#123; Default.class, GroupA.class, GroupB.class &#125;)
+public interface Group &#123;
+&#125;
+
+public class User &#123;
+	@NotEmpty(message = "firstname may be empty")
+	private String firstname;
+
+	@NotEmpty(message = "middlename may be empty", groups = Default.class)
+	private String middlename;
+
+	@NotEmpty(message = "lastname may be empty", groups = GroupA.class)
+	private String lastname;
+
+	@NotEmpty(message = "country may be empty", groups = GroupB.class)
+	private String country;
+&#125;
+
+由于已经定义了组的顺序
+以下标记验证会按照定义的顺序进行验证
+若分组序列中前一个验证未通过，则接下来的验证不会继续进行
+@RequestMapping(value = "/update.action", method = RequestMethod.POST)
+public String register(@Validated(Group.class) User user, BindingResult result) &#123;
+	if (result.hasErrors()) &#123;
+		return "validate/error";
+	&#125;
+	return "redirect:/success";
+&#125;
+
+
+验证多个对象
+
+当我们在一个功能处理方法上需要验证多个模型对象时，需要通过如下形式来获取验证结果：
+@RequestMapping("/validate/multi")
+public String multi(@Valid @ModelAttribute("a") A a, BindingResult aErrors, @Valid @ModelAttribute("b") B b, BindingResult bErrors) &#123;
+
+	if (aErrors.hasErrors()) &#123; //如果a模型对象验证失败
+		return "validate/error";
+	&#125;
+	if (bErrors.hasErrors()) &#123; //如果a模型对象验证失败
+		return "validate/error";
+	&#125;
+	return "redirect:/success";
+&#125;
+
+每一个模型对象后边都需要跟一个Errors或BindingResult对象来保存验证结果，其方法体内部可以使用这两个验证结果对象来选择出错时跳转的页面或处理的逻辑。
+
+Junit测试
+
+当自定义拓展Validation时，可以使用如下方法进行测试：
+@Test
+public void testValidate() &#123;
+	AnnotationDescriptor&lt;EqualsAny> descriptor = new AnnotationDescriptor&lt;EqualsAny>(EqualsAny.class);
+	EqualsAny equalsAny = AnnotationFactory.create(descriptor);
+	EqualsAnyValidator equalsAnyValidator = new EqualsAnyValidator();
+	equalsAnyValidator.initialize(equalsAny);
+	Assert.assertTrue(equalsAnyValidator.isValid("123", null));
+&#125;
+
+
+Spring支持往ConstraintValidator里面注入bean对象。例如在EqualsAnyValidator中利用@Resource注解注入其他Bean对象
+
+Valid与Validdated的区别Spring Validation验证框架对参数的验证机制提供了@Validated（Spring’s JSR-303规范，是标准JSR-303的一个变种），javax提供了@Valid（标准JSR-303规范），配合BindingResult可以直接提供参数验证结果。其中对于字段的特定验证注解比如@NotNull等网上到处都有，这里不详述
+在检验Controller的入参是否符合规范时，使用@Validated或者@Valid在基本验证功能上没有太多区别。但是在分组、注解地方、嵌套验证等功能上两个有所不同：
+
+分组
+
+：提供了一个分组功能，可以在入参验证时，根据不同的分组采用不同的验证机制，这个网上也有资料，不详述。```@Valid```：作为标准JSR-303规范，还没有吸收分组的功能。
+
+
+2. 注解地方
+
+&#96;&#96;&#96;@Validated&#96;&#96;&#96; ：可以用在类型、方法和方法参数上。但是不能用在成员属性（字段）上
+
+&#96;&#96;&#96;@Valid&#96;&#96;&#96; ：可以用在方法、构造函数、方法参数和成员属性（字段）上
+
+两者是否能用于成员属性（字段）上直接影响能否提供嵌套验证的功能。
+
+
+
+3. 嵌套验证
+
+在比较两者嵌套验证时，先说明下什么叫做嵌套验证。比如我们现在有个实体叫做Item：
+&#96;&#96;&#96;java
+public class Item &#123;
+
+    @NotNull(message &#x3D; &quot;id不能为空&quot;)
+    @Min(value &#x3D; 1, message &#x3D; &quot;id必须为正整数&quot;)
+    private Long id;
+
+    @NotNull(message &#x3D; &quot;props不能为空&quot;)
+    @Size(min &#x3D; 1, message &#x3D; &quot;至少要有一个属性&quot;)
+    private List&lt;Prop&gt; props;
+&#125;
+
+Item带有很多属性，属性里面有属性id，属性值id，属性名和属性值，如下所示：
+public class Prop &#123;
+
+    @NotNull(message = "pid不能为空")
+    @Min(value = 1, message = "pid必须为正整数")
+    private Long pid;
+
+    @NotNull(message = "vid不能为空")
+    @Min(value = 1, message = "vid必须为正整数")
+    private Long vid;
+
+    @NotBlank(message = "pidName不能为空")
+    private String pidName;
+
+    @NotBlank(message = "vidName不能为空")
+    private String vidName;
+&#125;
+属性这个实体也有自己的验证机制，比如属性和属性值id不能为空，属性名和属性值不能为空等。现在我们有个ItemController接受一个Item的入参，想要对Item进行验证，如下所示：
+@RestController
+public class ItemController &#123;
+
+    @RequestMapping("/item/add")
+    public void addItem(@Validated Item item, BindingResult bindingResult) &#123;
+        doSomething();
+    &#125;
+&#125;
+在上图中，如果Item实体的props属性不额外加注释，只有@NotNull和@Size，无论入参采用@Validated还是@Valid验证，Spring Validation框架只会对Item的id和props做非空和数量验证，不会对props字段里的Prop实体进行字段验证，也就是@Validated和@Valid加在方法参数前，都不会自动对参数进行嵌套验证。也就是说如果传的List&lt;Prop&gt;中有Prop的pid为空或者是负数，入参验证不会检测出来。
+为了能够进行嵌套验证，必须手动在Item实体的props字段上明确指出这个字段里面的实体也要进行验证。由于@Validated不能用在成员属性（字段）上，但是@Valid能加在成员属性（字段）上，而且@Valid类注解上也说明了它支持嵌套验证功能，那么我们能够推断出：@Valid加在方法参数时并不能够自动进行嵌套验证，而是用在需要嵌套验证类的相应字段上，来配合方法参数上@Validated或@Valid来进行嵌套验证。
+我们修改Item类如下所示：
+public class Item &#123;
+
+    @NotNull(message = "id不能为空")
+    @Min(value = 1, message = "id必须为正整数")
+    private Long id;
+
+    @Valid // 嵌套验证必须用@Valid
+    @NotNull(message = "props不能为空")
+    @Size(min = 1, message = "props至少要有一个自定义属性")
+    private List&lt;Prop> props;
+&#125;
+
+然后我们在ItemController的addItem函数上再使用@Validated或者@Valid，就能对Item的入参进行嵌套验证。此时Item里面的props如果含有Prop的相应字段为空的情况，Spring Validation框架就会检测出来，bindingResult就会记录相应的错误。
+总结一下@Validated和@Valid在嵌套验证功能上的区别：
+@Validated ：用在方法入参上无法单独提供嵌套验证功能。不能用在成员属性（字段）上，也无法提示框架进行嵌套验证。能配合嵌套验证注解@Valid进行嵌套验证。
+@Valid ：用在方法入参上无法单独提供嵌套验证功能。能够用在成员属性（字段）上，提示验证框架进行嵌套验证。能配合嵌套验证注解@Valid进行嵌套验证。
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>Task用法小记</title>
+    <url>/maxzhang_books//pages/76cbc5/</url>
+    <content><![CDATA[闲来无事
+学点新知识
+之前就看过Task见过类似的用法
+就是没有特意的去了解这个类
+今天来了解下顺便记个笔记、、、
+
+
+本质Task是一个类，它是基于任务的异步模式而产生的
+首次引入在Framework 4中
+看到这里你一定会想到多线程Thread与线程池ThreadPool
+而Task跟线程池的功能是很相似的
+当我们用Task开启新任务的时候，系统会从线程池中调用线程
+而Thread会在每次实例化的时候创建一个新的线程
+
+如果你需要一个长时间的操作，请使用Task（Acton，TaskCreationOptions）构造函数中的TaskCreationOptions.LongRunning,暗示任务调度器，将这个线程放在非线程池上执行
+
+Task的启动方式StartNew Task(Action)
+class Program
+   &#123;
+       static void Main(string[] args)
+       &#123;
+           Task t &#x3D; new Task(DoA);
+           t.Start();
+           Console.ReadKey();
+       &#125;
+       static void DoA()
+       &#123;
+           for (int i &#x3D; 0; i &lt; 100; i++)
+           &#123;
+               Console.WriteLine(&quot;i&#x3D;&#123;0&#125;\n&quot;, i);
+           &#125;
+       &#125;
+   &#125;
+RunTask.Run(Action)
+static void Main(string[] args)
+       &#123;
+           Task.Run(() &#x3D;&gt;
+           &#123;
+               for (int i &#x3D; 0; i &lt; 50; i++)
+               &#123;
+                   Console.WriteLine(&quot;i&#x3D;&#123;0&#125;&quot;,i);
+               &#125;
+           &#125;);
+           Console.ReadKey();
+       &#125;
+
+具有返回值的TaskTask.Run(Action)
+Task&lt;int&gt; task &#x3D; Task.Run&lt;int&gt;(() &#x3D;&gt;
+         &#123;
+             int sum &#x3D; 0;
+             for (int i &#x3D; 0; i &lt; 50; i++)
+             &#123;
+                 sum +&#x3D; 1;
+             &#125;
+             return sum;
+         &#125;);
+         int result &#x3D; task.Result;
+         Console.WriteLine(&quot;运算结果是：&#123;0&#125;&quot;,result);&#x2F;&#x2F;输出50
+         Console.ReadKey();
+
+FactoryTask.Factory.StartNew(Action)
+Task t &#x3D; Task.Factory.StartNew(() &#x3D;&gt;
+            &#123;
+                for (int i &#x3D; 0; i &lt; 10; i++)
+                &#123;
+                    Console.WriteLine(&quot;i&#x3D;&#123;0&#125;&quot;, i);
+                &#125;
+            &#125;);
+Task中的wait基本用法默认情况下，Task 是有线程池中的异步线程执行
+是否执行完成，可以通过Task的的属性IsCompleted 来判断
+如果想在子线程工作完成之后，在进行后续主线程工作可以通过调用task.Wait() 来等待线程完成
+调用Wait后，当前线程会被阻塞，直到到子线程完成
+static void Main(string[] args)
+       &#123;
+           Task t &#x3D; Task.Run(() &#x3D;&gt;
+             &#123;
+                 Thread.Sleep(500);
+                 Console.WriteLine(&quot;Lance&quot;);
+                 Thread.Sleep(500);
+             &#125;);
+           Console.WriteLine(&quot;t.IsCompleted&#x3D;&quot; + t.IsCompleted);
+           t.Wait();
+           Console.WriteLine(&quot;t.IsCompleted&#x3D;&quot; + t.IsCompleted);
+       &#125;
+运行结果：
+
+具有等待时间的Waitstatic void Main(string[] args)
+       &#123;
+           Task t &#x3D; Task.Run(() &#x3D;&gt;
+             &#123;
+                 Thread.Sleep(500);
+                 Console.WriteLine(&quot;Lance&quot;);
+                 Thread.Sleep(500);
+             &#125;);
+           Console.WriteLine(&quot;t.IsCompleted&#x3D;&quot; + t.IsCompleted);
+           bool IsComplate&#x3D; t.Wait(200);
+           Console.WriteLine(&quot;wait 200毫秒后 t.IsCompleted&#x3D;&quot; + t.IsCompleted);
+           Thread.Sleep(1000);
+           Console.WriteLine(&quot;t.IsCompleted&#x3D;&quot; + t.IsCompleted);
+       &#125;
+运行结果：
+
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+        <category>C#</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>微信小程序 typeerror异常处理</title>
+    <url>/maxzhang_books//pages/aa30eb/</url>
+    <content><![CDATA[
+
+
+偶然间出现的问题
+修复方式
+修改一下 @babel/runtime/helpers/typeof.js 文件 全部替换 即可
+function _typeof2(o) &#123;
+  "@babel/helpers - typeof";
+  return (_typeof2 = "function" == typeof Symbol &amp;&amp; "symbol" == typeof Symbol.iterator ? function(o) &#123;
+      return typeof o;
+  &#125; : function(o) &#123;
+      return o &amp;&amp; "function" == typeof Symbol &amp;&amp; o.constructor === Symbol &amp;&amp; o !== Symbol.prototype ? "symbol" : typeof o;
+  &#125;)(o);
+&#125;
+ 
+ 
+function _typeof(o) &#123;
+  return "function" == typeof Symbol &amp;&amp; "symbol" === _typeof2(Symbol.iterator) ? module.exports = _typeof = function(o) &#123;
+      return _typeof2(o);
+  &#125; : module.exports = _typeof = function(o) &#123;
+      return o &amp;&amp; "function" == typeof Symbol &amp;&amp; o.constructor === Symbol &amp;&amp; o !== Symbol.prototype ? "symbol" : _typeof2(o);
+  &#125;, _typeof(o);
+&#125;
+ 
+ 
+module.exports = _typeof;
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+      <tags>
+        <tag>小程序</tag>
+        <tag>微信</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Linux 服务器使用 Rclone 挂载 OneDrive</title>
+    <url>/maxzhang_books//pages/295498/</url>
+    <content><![CDATA[简单记录一下Linux下使用Rclone挂载OneDrive的过程
+
+
+下载安装使用脚本下载安装 Rclone：
+curl https://rclone.org/install.sh | sudo bash
+
+
+坑:rclone的证书好像过期了  如果遇到装不上的情况需要手动下载sh文件到本地并修改其中的curl部分 添加 -k 参数以跳过SSL证书验证
+
+安装完成后输入：
+rclone config
+可以看到：
+2022/01/30 21:31:53 NOTICE: Config file "/Users/maxzhang/.config/rclone/rclone.conf" not found - using defaults
+No remotes found - make a new one
+n) New remote
+s) Set configuration password
+q) Quit config
+
+输入 n 新建配置。
+可以随便输入，
+然后会出现挂载的服务类型，如下：
+
+&#96;&#96;&#96;shell
+Option Storage.
+Type of storage to configure.
+Enter a string value. Press Enter for the default (&quot;&quot;).
+Choose a number from below, or type in your own value.
+ 1 &#x2F; 1Fichier
+   \ &quot;fichier&quot;
+ 2 &#x2F; Alias for an existing remote
+   \ &quot;alias&quot;
+ 3 &#x2F; Amazon Drive
+   \ &quot;amazon cloud drive&quot;
+ 4 &#x2F; Amazon S3 Compliant Storage Providers including AWS, Alibaba, Ceph, Digital Ocean, Dreamhost, IBM COS, Minio, SeaweedFS, and Tencent COS
+   \ &quot;s3&quot;
+ 5 &#x2F; Backblaze B2
+   \ &quot;b2&quot;
+ 6 &#x2F; Better checksums for other remotes
+   \ &quot;hasher&quot;
+ 7 &#x2F; Box
+   \ &quot;box&quot;
+ 8 &#x2F; Cache a remote
+   \ &quot;cache&quot;
+ 9 &#x2F; Citrix Sharefile
+   \ &quot;sharefile&quot;
+10 &#x2F; Compress a remote
+   \ &quot;compress&quot;
+11 &#x2F; Dropbox
+   \ &quot;dropbox&quot;
+12 &#x2F; Encrypt&#x2F;Decrypt a remote
+   \ &quot;crypt&quot;
+13 &#x2F; Enterprise File Fabric
+   \ &quot;filefabric&quot;
+14 &#x2F; FTP Connection
+   \ &quot;ftp&quot;
+15 &#x2F; Google Cloud Storage (this is not Google Drive)
+   \ &quot;google cloud storage&quot;
+16 &#x2F; Google Drive
+   \ &quot;drive&quot;
+17 &#x2F; Google Photos
+   \ &quot;google photos&quot;
+18 &#x2F; Hadoop distributed file system
+   \ &quot;hdfs&quot;
+19 &#x2F; Hubic
+   \ &quot;hubic&quot;
+20 &#x2F; In memory object storage system.
+   \ &quot;memory&quot;
+21 &#x2F; Jottacloud
+   \ &quot;jottacloud&quot;
+22 &#x2F; Koofr
+   \ &quot;koofr&quot;
+23 &#x2F; Local Disk
+   \ &quot;local&quot;
+24 &#x2F; Mail.ru Cloud
+   \ &quot;mailru&quot;
+25 &#x2F; Mega
+   \ &quot;mega&quot;
+26 &#x2F; Microsoft Azure Blob Storage
+   \ &quot;azureblob&quot;
+27 &#x2F; Microsoft OneDrive
+   \ &quot;onedrive&quot;
+28 &#x2F; OpenDrive
+   \ &quot;opendrive&quot;
+29 &#x2F; OpenStack Swift (Rackspace Cloud Files, Memset Memstore, OVH)
+   \ &quot;swift&quot;
+30 &#x2F; Pcloud
+   \ &quot;pcloud&quot;
+31 &#x2F; Put.io
+   \ &quot;putio&quot;
+32 &#x2F; QingCloud Object Storage
+   \ &quot;qingstor&quot;
+33 &#x2F; SSH&#x2F;SFTP Connection
+   \ &quot;sftp&quot;
+34 &#x2F; Sia Decentralized Cloud
+   \ &quot;sia&quot;
+35 &#x2F; Sugarsync
+   \ &quot;sugarsync&quot;
+36 &#x2F; Tardigrade Decentralized Cloud Storage
+   \ &quot;tardigrade&quot;
+37 &#x2F; Transparently chunk&#x2F;split large files
+   \ &quot;chunker&quot;
+38 &#x2F; Union merges the contents of several upstream fs
+   \ &quot;union&quot;
+39 &#x2F; Uptobox
+   \ &quot;uptobox&quot;
+40 &#x2F; Webdav
+   \ &quot;webdav&quot;
+41 &#x2F; Yandex Disk
+   \ &quot;yandex&quot;
+42 &#x2F; Zoho
+   \ &quot;zoho&quot;
+43 &#x2F; http Connection
+   \ &quot;http&quot;
+44 &#x2F; premiumize.me
+   \ &quot;premiumizeme&quot;
+45 &#x2F; seafile
+   \ &quot;seafile&quot;
+
+直接输入序号，比如我挂载的是 OneDrive 就可以输入 27 ，
+可以直接回车默认，
+&#96;&#96;&#96;client_secret&#96;&#96;&#96; 也可以直接回车默认，
+
+然后会出现 OneDrive 区域选择，如下：
+
+&#96;&#96;&#96;shell
+Option region.
+Choose national cloud region for OneDrive.
+Enter a string value. Press Enter for the default (&quot;global&quot;).
+Choose a number from below, or type in your own value.
+ 1 &#x2F; Microsoft Cloud Global
+   \ &quot;global&quot;
+ 2 &#x2F; Microsoft Cloud for US Government
+   \ &quot;us&quot;
+ 3 &#x2F; Microsoft Cloud Germany
+   \ &quot;de&quot;
+ 4 &#x2F; Azure and Office 365 operated by 21Vianet in China
+   \ &quot;cn&quot;
+
+可以直接输入1选择全球，
+然后是选择是否进行高级配置，如下：
+Edit advanced config?
+y) Yes
+n) No (default)
+
+可以输入 n ，
+接着是自动配置选择，如下：
+Use auto config?
+ * Say Y if not sure
+ * Say N if you are working on a remote or headless machine
+
+y) Yes (default)
+n) No
+
+可以输入 n 
+这里需要获取授权码：
+For this to work, you will need rclone available on a machine that has
+a web browser available.
+For more help and alternate methods see: https://rclone.org/remote_setup/
+Execute the following on the machine with the web browser (same rclone
+version recommended):
+	rclone authorize "onedrive"
+Then paste the result.
+Enter a string value. Press Enter for the default ("").
+
+授权码需要在本地电脑上获取，访问 https://rclone.org/downloads/ 根据你的电脑系统版本下载对应的 Rclone。
+下载完成后解压，进入存放 Rclone 的目录，以 Mac 为例，打开 终端 ，我的 Rclone 放在 ~/Documents/Works/rclone-v1.57.0-osx-amd64 ，我可以输入：
+cd ~/Documents/Works/rclone-v1.57.0-osx-amd64
+在存放 Rclone 的目录可以看到 rclone 的可执行程序，输入：
+./rclone authorize "onedrive"
+
+浏览器应该会自动打开，如果浏览器没有打开可以根据提示复制地址访问。如果浏览器登录了 OneDrive 的话会直接显示授权确认信息，如果没有登录的话会弹出登录页面，登录 OneDrive 后也会显示授权确认信息，如下：
+
+选择 接受 后在本地命令行会显示一串 JSON 格式的授权信息，复制授权信息包括首尾的 {} ，到 Linux 终端粘贴。
+然后是选择 OneDrive 的类型，如下：
+Choose a number from below, or type in an existing value
+ 1 / OneDrive Personal or Business
+   \ "onedrive"
+ 2 / Root Sharepoint site
+   \ "sharepoint"
+ 3 / Sharepoint site name or URL (e.g. mysite or https://contoso.sharepoint.com/sites/mysite)
+   \ "url"
+ 4 / Search for a Sharepoint site
+   \ "search"
+ 5 / Type in driveID (advanced)
+   \ "driveid"
+ 6 / Type in SiteID (advanced)
+   \ "siteid"
+ 7 / Sharepoint server-relative path (advanced, e.g. /teams/hr)
+   \ "path"
+可以输入 1 ，
+然后会显示找到的 OneDrive 账户，如下：
+Found 1 drives, please select the one you want to use:
+0: OneDrive (business) id=b!b_xnJJqyBMSVPjgvhvbP8XmJ_M_dMjhzrbhnaWknnbKqNBm8MTqM3kvEtW67P
+根据提示输入序号，
+这里会根据你输入的序号查找账户，如下：
+Found drive 'root' of type 'business', URL: https://xxx-my.sharepoint.com/personal/changbin_xxx_onmicrosoft_com/Documents
+Is that okay?
+y) Yes (default)
+n) No
+
+
+确认无误后输入 y ，
+接着会显示你选择的配置信息，确认无误后输入 y 保存配置。
+挂载输入：
+rclone mount configName:OneDriveLocation dir --copy-links --no-gzip-encoding --no-check-certificate --allow-other --allow-non-empty --umask 000
+
+其中的 configName 就是配置名称，OneDriveLocation 就是要挂载的 OneDrive 目录，dir 就是要挂载到的本地目录。
+例如我要把一个名为 OneDrive 的配置挂载到本地的 &#x2F;OneDrive 目录，我可以这样写：
+rclone mount OneDrive:/ /OneDrive --copy-links --no-gzip-encoding --no-check-certificate --allow-other --allow-non-empty --umask 000
+
+我这里挂载的是整个 OneDrive 网盘，所以我写的是 OneDrive 的根目录 &#x2F; 。
+挂载完成后不会显示任何内容，可以再开一个终端，输入 df -h 查看磁盘空间，如下：
+Filesystem         Size  Used Avail Use% Mounted on
+devtmpfs           1.5G     0  1.5G   0% /dev
+tmpfs              1.5G     0  1.5G   0% /dev/shm
+tmpfs              1.5G  153M  1.4G  11% /run
+tmpfs              1.5G     0  1.5G   0% /sys/fs/cgroup
+/dev/vda1           57G   26G   29G  48% /
+tmpfs              301M     0  301M   0% /run/user/0
+OneDrive  5.0T  1.1T  4.0T  21% /OneDrive
+
+挂载完成后进入挂载的目录就可以看到 OneDrive 的文件了，上传文件可以直接拷贝到挂载目录，下载也是直接拷贝到本地目录。
+挂载出错如果在挂载的时候出现了类似下面的提示：
+Fatal error: failed to mount FUSE fs: fusermount: exec: "fusermount": executable file not found in $PATH
+
+需要安装 fuse。
+
+CentOS&#x2F;Fedora 安装 fuse：
+
+yum install -y fuse
+
+Ubuntu&#x2F;Debian 安装 fuse：
+
+apt install -y fuse
+开机自动挂载下载并编辑自启脚本wget -N git.io/rcloned &amp;&amp; nano rcloned
+修改内容：NAME="Onedrive" #Rclone配置时填写的name
+REMOTE=''  #远程文件夹，网盘里的挂载的一个文件夹，留空为整个网盘
+LOCAL='/Onedrive'  #挂载地址，VPS本地挂载目录
+
+设置开机自启mv rcloned &#x2F;etc&#x2F;init.d&#x2F;rcloned
+chmod +x &#x2F;etc&#x2F;init.d&#x2F;rcloned
+update-rc.d -f rcloned defaults # Debian&#x2F;Ubuntu
+chkconfig rcloned on # CentOS
+bash &#x2F;etc&#x2F;init.d&#x2F;rcloned start
+看到 [信息] rclone 启动成功 ! 即可。
+管理开始挂载 bash /etc/init.d/rcloned start
+停止挂载 bash /etc/init.d/rcloned stop
+重新挂载 bash /etc/init.d/rcloned restart
+查看日志 tail -f /$HOME/.rclone/rcloned.log
+卸载自启挂载bash /etc/init.d/rcloned stop
+update-rc.d -f rcloned remove # Debian/Ubuntu
+chkconfig rcloned off # CentOS
+rm -f /etc/init.d/rcloned
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+      <tags>
+        <tag>Linux</tag>
+        <tag>OneDrive</tag>
+        <tag>Rclone</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>AWS服务器开启root用户登陆</title>
+    <url>/maxzhang_books//pages/031e3c/</url>
+    <content><![CDATA[用过AWS服务器的应该都知道
+AWS的Linux服务器都是默认禁止root用户直接登陆的
+都需要使用ec2-user或者admin用户登陆
+然后使用sudo su命令获得root权限
+
+
+这里介绍一下如何打开root登陆权限
+本次不讲解如何更改root密码  仅使用root账户依赖密钥文件登陆
+改前一般情况下如果不更改的话  使用root用户登陆会得到以下提示
+Please login as the user “admin” rather than the user “root”.
+
+更改登陆方式编辑SSH文件 /etc/ssh/sshd_config
+
+找到PasswordAuthentication
+ 将后面的no改为yes
+
+找到PermitRootLogin
+ 将后面的no改为yes
+
+最后将UsePAM 后面的yes改为no
+
+
+编辑authorized_keys文件输入命令：
+vim /root/.ssh/authorized_keys
+将ssh-rsa 前面的文字全部删除，确保ssh-rsa没有任何文字，包括空格
+
+重启ssh服务service sshd restart
+
+结束重新登录ssh即可
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+        <category>知识碎片</category>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>Linux</tag>
+        <tag>ec2</tag>
+        <tag>AWS</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>AdGuard Home 优化配置详解</title>
+    <url>/maxzhang_books//pages/4ddd25/</url>
+    <content><![CDATA[前言这篇教程来详细讲解如何正确的设置 Ad Guard Home
+来更有效的防止 DNS 污染以及去广告
+与其它 Ad Guard Home 教程的只讲方法、不讲逻辑的胡乱设置不同
+认真看完这篇教程你会收获大量的知识和启发。
+
+
+设置常规设置文字介绍已经很好理解了，按需设置即可
+重点是以下几个
+如果你尚处于单身状态，那么就不要开启，否则会影响生理卫生知识的学习
+
+使用 AdGuard【家长控制】服务：如果家中有尚未成年的孩子，建议开启，屏蔽成人内容。
+强制安全搜索：在 Bing、Google、Yandex、YouTube 等网站上强制使用安全搜索，屏蔽 NSFW 内容。
+
+
+DNS 设置
+上游 DNS 服务器AdGuard文档 中给出了一些知名的 DNS 服务器供选择。
+根据所在网络环境的不同推荐以下两组支持 ECS 功能的 DNS 服务器
+如果有科学魔法爱国上网需求，你应该部署两个 AdGuard Home ，通过 DNS 分流才能达到较为理想的防污染和去广告效果。
+
+中国大陆网络环境推荐选择腾讯 (DNSPod) 和阿里云的公共 DNS，使用它们你会惊奇的发现偶尔某些不存在的网站都是能正常解析的，只不过解析的结果并不是离你的代理服务器最近的 IP ，所以效果并不理想，而且非常不稳定。
+
+
+中国大陆不推荐使用任何海外的 DNS ，因为延迟很高且都受到了不同程度的干扰，可用性不高，强行设置只会得到减速效果或者报错。
+
+tls://dns.pub
+https://dns.pub/dns-query
+tls://dns.alidns.com
+https://dns.alidns.com/dns-query
+
+
+国际网络环境，比如海外的 VPS 或者给科学魔法爱国上网软件做 DNS ，则推荐使用 Google 和 Quad9 的公共 DNS。给科学魔法爱国上网软件使用的前提是它们必须在魔法名单中。
+
+tls://dns.google
+https://dns.google/dns-query
+tls://dns11.quad9.net
+https://dns11.quad9.net/dns-query
+
+上游 DNS 服务器输入框下面有几个单选项，字面理解应该是解析策略、模式之类的选项，官方暂时没有给出详细介绍，所以博主根据字面含义和自身实际体验总结如下：
+
+负载均衡：使用加权随机算法来选择最快的服务器。用到了算法，这就很玄学了。实际其实就是随机选择一个上游 DNS 服务器中的一个进行解析请求，哪个延迟低就更偏向于用哪一个。
+并行请求：同时请求所有上游 DNS 服务器，取最快给出的响应结果，所以解析速度很快。在上游 DNS 服务器设置合理的情况下属于万金油方案，解析速度和访问速度都很快。所以也非常适合上游 DNS 服务器连接延迟大和不稳定的情况，就比如科学魔法爱国上网使用场景。
+最快的 IP 地址：同时请求所有上游 DNS 服务器，在所有响应结果中选出延迟最低且可用的 IP。因为要等待所有上游 DNS 服务器响应结果，而且还要测试 IP 延迟及可用性，所以解析速度会很慢。只适合上游 DNS 服务器延迟特别低且网络非常稳定的场景，否则实际使用中可能会遇到首次打开网页非常慢，甚至可能打不开，要多刷新几次。再者低延迟 IP 不一定速度就快，还要看实际负载情况，所以这个方案的实际可用性是最差的。
+
+Bootstrap DNS 服务器Bootstrap DNS 服务器（引导 DNS 服务器）的作用只是解析上游 DoT&#x2F;DoH 技术 DNS 服务器的域名，所以这里需要填写使用 UDP 协议的传统 DNS 服务器 IP 地址。
+
+同样的这里根据网络环境的不同推荐两组：
+
+中国大陆
+
+119.29.29.29
+119.28.28.28
+223.5.5.5
+223.6.6.6
+
+
+国际
+
+8.8.8.8
+8.8.4.4
+9.9.9.11
+149.112.112.11
+
+设置完点击测试上游服务器，没有问题点保存即可。
+
+这里也可以留空，使用后面将要提到的 DNS 重写功能把 DoT&#x2F;DoH DNS 服务器的域名直接指向它的 IP 是一种更优雅的使用方式。
+
+DNS 服务设定
+速度限制：0
+使用 EDNS ：前面提及的上游 DNS 服务器都是支持 EDNS (ECS) 的，它有助于获取到更合适的 CDN 节点，建议勾选。
+使用 DNSSEC : 用于效验 DNS 记录的签名，防止 DNS 缓存被投毒，建议勾选。勾选后会在日志页面请求列显示小绿锁图标。
+禁用 IPv6 ：丢弃 IPv6 的 DNS 查询。在本地网络和网站都支持 IPv6 会优先使用 IPv6 去访问网站，但目前 IPv6 的建设还处于初级阶段，大多数地区的 IPv6 网络体验都一般。还有一些代理软件对 IPv6 支持不佳，开启后可能会影响国际互联网的访问。如果对此没有特殊需求，那么直勾选即可，这样既不影响 BT 软件连接 IPv6 网络，又可以优先使用 IPv4 来上网。如果只有 IPv4 ，那么是否勾选没有区别。
+
+
+DNS 缓存配置先简单科普一下 TTL ，它是英语 Time To Live 的简称，中文翻译为 “存活时间”。放在 DNS 解析中意为一条域名解析记录在 DNS 服务器中的存留时间，单位是秒。
+正常情况下 TTL 默认 0 即可，即从上游 DNS 服务器获取 TTL 值。如果你所部署的网络环境到上游 DNS 服务器的延迟比较高，那么可以适当增加 TTL 值，让缓存更持久，短时间内请求同样域名的解析会直接从缓存中读取，实现秒解析。不过 TTL 值不宜过大，不然会导致记录不能及时更新，结果是网站无法正常打开。据博主观察目前多数域名的 TTL 值普遍在 300 以内，所以给出以下设置参考值：
+
+覆盖最小 TTL 值：600
+覆盖最大 TTL 值：3600
+
+加密设置设置管理页面使用 HTTPS 加密以及 AdGuard Home 自身的 DoH&#x2F;DoT 功能，如果不对外开放服务，只是在本地局域网使用是用不到的
+对外开放 DNS 服务在中国大陆可能会有 “法律” 风险，而部署在国外网络速度缓慢，所以对于普通用户而言加密设置就成了摆设。
+
+客户端设置在这里可以单独设置每个设备单独使用的上游 DNS 及过滤规则，需要将设备 DNS 设置为 AdGuard Home 服务器的在 IP ，或者使用下面将要提到的 DHCP 设置。每个人的需求不一样，所以这个部分就不详细说明了。
+
+DHCP 设置使用 AdGuard Home 作为 DHCP 服务器去代替路由器上的 DHCP 服务器，这个功能的主要作用是自动分配 AdGuard Home 的 DNS 给到设备，然后配合客户端设置去做精细化 DNS 和过滤规则设置。除非是你的路由设备的 DHCP 功能缺斤少两，否则一般是用不到的。目前这个功能处于实验阶段，稳定性还有待考证。有兴趣的小伙伴可以自己去深入研究，这里不做过多赘述。
+
+过滤器DNS 封锁清单这里是人民群众喜闻乐见的去广告环节。
+
+使用官方默认的 AdGuard DNS filter 规则的效果对于中国大陆的网络而言属于聊胜于无，所以需要添加一些其它的规则
+然而规则并不是越多越好，多了会影解析速度，真正需要的是高质量。博主个人比较推荐 anti-AD 和 halflife 这两个规则。
+规则列表
+
+
+名称
+简介
+地址
+
+
+
+AdGuard DNS Filter
+官方维护的广告规则，涵盖多种过滤规则
+https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt
+
+
+AdAway
+AdAway 官方的去广告 Host 规则
+https://adaway.org/hosts.txt
+
+
+ADgk
+适用于 AdGuard for Android 的去广告规则，去视频 APP 广告、开屏广告
+https://banbendalao.coding.net/p/adgk/d/ADgk/git/raw/master/ADgk.txt
+
+
+anti-AD
+命中率高、兼容性强
+https://anti-ad.net/easylist.txt
+
+
+halflife
+涵盖了 EasyList China、EasyList Lite、CJX ‘s Annoyance、乘风视频过滤规则，以及补充的其它规则
+https://cdn.jsdelivr.net/gh/o0HalfLife0o/list@master/ad.txt
+
+
+EasyList
+Adblock Plus 官方维护的广告规则
+https://easylist-downloads.adblockplus.org/easylist.txt
+
+
+EasyList China
+面向中文用户的 EasyList 去广告规则
+https://easylist-downloads.adblockplus.org/easylistchina.txt
+
+
+EasyPrivacy
+反隐私跟踪、挖矿规则
+https://easylist-downloads.adblockplus.org/easyprivacy.txt
+
+
+Xinggsf 乘风通用
+国内网站广告过滤规则
+https://gitee.com/xinggsf/Adblock-Rule/raw/master/rule.txt
+
+
+Xinggsf 乘风视频
+视频网站广告过滤规则
+https://gitee.com/xinggsf/Adblock-Rule/raw/master/mv.txt
+
+
+MalwareDomainList
+恶意软件过滤规则
+https://www.malwaredomainlist.com/hostslist/hosts.txt
+
+
+Adblock Warning Removal List
+去除禁止广告拦截提示规则
+https://easylist-downloads.adblockplus.org/antiadblockfilters.txt
+
+
+Fanboy’s Annoyances List
+去除页面弹窗广告规则
+https://easylist-downloads.adblockplus.org/fanboy-annoyance.txt
+
+
+DNS 允许清单在这里你可以设置排除封锁清单中的被屏蔽的域名
+比如做淘宝客、广告联盟之类的人群可能会用得到，毕竟封锁清单基本涵盖了他们的业务范围。
+
+DNS 重写在这里你可以方便的把一个域名指向一个 IP ，简单来说这个功能相当于 hosts 。
+最典型的一个使用场景是把 DoH&#x2F;DoT DNS 服务器的域名直接指向它们的 IP ，这样就不再需要进行我查我自己这样浪费时间的迷惑操作了，可进一步加快解析的速度。一般来说 DoT&#x2F;DoH DNS 服务器的 IP 是固定的，而且 IP 地址和它们自家的传统 DNS 服务器的 IP 是一致的。
+
+已阻止服务在这里你可以一键禁止访问一些热门网站和服务，比如 Facebook 、Twitter 。
+
+自定义过滤规则在这里你可以自定义符合 adblock 语法或 Hosts 语法的规则，以及检查过滤域名是否被过滤。具体如何使用可以参考页面上的示例和官方文档。
+
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+      <tags>
+        <tag>AdGuard</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>自己的小程序如何跳转到各大电商小程序进行CPS赚钱</title>
+    <url>/maxzhang_books//pages/db37b8/</url>
+    <content><![CDATA[小程序系统广告门槛高，流量主费用低，个人开发者难以变现。
+电商CPS也是一种不错的变现方式，在自己的小程序内添加购物优惠导航入口。
+自己小程序的用户通过导航跳转到电商平台，进行购物，购物完成结算后，作为开发者可以得到一笔相对可观的推广费。
+开发购物导航的难点有两个，首先是如何获取优惠数据的来源，其次是如何从自己的小程序跳转到电商小程序
+
+
+优惠数据来源百度是个好东西，想对接哪个平台，直接搜索平台名称+联盟,找到官方联盟广告网站,看是否有对外开放的api使用。
+有api的话是否需要申请调用权限等。照着步骤来，开通后直接从后端API拉取优惠信息。
+跳转实现先看下微信官方文档上的跳转到第三方小程序的demo。
+需要知道小程序的ID和 跳转页面路径 两个参数。
+下面以 瑞幸coffee 拉新活动为例
+wx.navigateToMiniProgram(&#123;
+  appId: '',
+  path: 'page/index/index?id=123'
+&#125;)
+
+获取小程序 ID打开瑞幸小程序活动页面，点击分享后下面的上拉框，点击下拉框上显示的 luckincoffee瑞幸咖啡标题进入 小程序的说明页面。
+再点击该页面的更多资料，就可以看到瑞幸coffee小程序的 APPID是wx21c7506e98a2fe75
+获取小程序推广页面路径登录到自己小程序的管理后台，使用工具&#x3D;&gt;生成小程序码，输入刚才的瑞幸小程序的APPID 搜索，点击下一步后， 在小程序页面路径输入框下面，点击获取更多页面路径，输入微信号后开启。
+
+拿起你的手机再次访问瑞幸小程序活动页面
+分享下拉框那里就会出现一个复制操作入口
+点击复制即可复制path到自己的黏贴版。
+
+获取到的path为pages/share/inviter/inviter.html?locationType=1&amp;activityNo=NR201810220001&amp;shareType=3&amp;target=tWnRMv8KeLKKomg068wmJA%3D%3D
+然后不要忘记真正代码里的path要去掉.html真正可以跳转的path为pages/share/inviter/inviter?locationType=1&amp;activityNo=NR201810220001&amp;shareType=3&amp;target=tWnRMv8KeLKKomg068wmJA%3D%3D
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+      <tags>
+        <tag>小程序</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>解决Django报错:SQLITE 383版本异常</title>
+    <url>/maxzhang_books//pages/a6f149/</url>
+    <content><![CDATA[django在linux服务器执行python3 manage.py migrate，会产生了如下的错误输出：
+django.core.exceptions.ImproperlyConfigured: SQLite 3.8.3 or later is required (found 3.7.17).
+django发现Python使用的sqlite版本过低，不满足要求。因此，我尝试升级自带的sqlite。使用sqlite3 –version查看了CentOS的Sqlite为3.7
+网上有很多的教程都是要更新sqlite的
+感觉都好繁琐 我偏偏不想更新
+因为我根本用不到sqlite啊
+
+
+
+这里介绍一个最简单的方法：
+django安装在哪些路径下，在我的系统上，需要找到&#x2F;…&#x2F;lib&#x2F;python3.6&#x2F;site-packages&#x2F;django&#x2F;db&#x2F;backends&#x2F;sqlite3&#x2F;base.py这个脚本，django判断当前使用的sqlite版本的代码就在这里，找到以下代码块
+直接修改版本号
+def check_sqlite_version():
+
+    # if Database.sqlite_version_info &lt; (3, 8, 3):
+
+    if Database.sqlite_version_info &lt; (3, 6, 3):
+
+        raise ImproperlyConfigured('SQLite 3.8.3 or later is required(found %s).' % Database.sqlite_version)
+
+check_sqlite_version()
+
+
+再次尝试django-admin startproject webApps便会执行成功。
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>提前体验jetbrains最新UI</title>
+    <url>/maxzhang_books//pages/6dbbae/</url>
+    <content><![CDATA[JetBrains 宣布为其 IDE 系列产品更新默认 UI，目前已开放申请试用
+
+申请地址：https://www.jetbrains.com/lp/intellij-new-ui-preview/。
+如果你不想申请又想体验最新UI
+那么可以参考以下方法
+
+打开IDE
+按两下shift键呼出搜索框
+输入registry
+回车进入相关配置页面，找到以下选项并打钩
+点击close后重启IDE即可体验最新UI了
+
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+      <tags>
+        <tag>jetbrains</tag>
+        <tag>UI</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>css+div 实现自适应瀑布流</title>
+    <url>/maxzhang_books//pages/b33e64/</url>
+    <content><![CDATA[演示：
+
+&lt;style>
+    .item &#123;
+        column-gap: 22px;/*每列间隔*/
+        max-width: 1500px;/*最大宽度*/
+        column-count: 4;/*默认四列*/
+        margin: auto;/*宽屏时居中*/
+    &#125;
+    /*适应屏幕宽度*/
+    @media only screen and (max-width: 1904px) &#123;.item &#123;column-count: 4;&#125;&#125;/*其实这一行可以不写。。。因为默认就是4列*/
+    @media only screen and (max-width: 1264px) &#123;.item &#123;column-count: 3;&#125;&#125;
+    @media only screen and (max-width: 960px) &#123;.item &#123;column-count: 2;&#125;&#125;
+    @media only screen and (max-width: 600px) &#123;.item &#123;column-count: 1;column-gap: 0;&#125;&#125;
+ 
+    .item>.item__content &#123;
+        text-align: center;
+        overflow: auto;
+        /*overflow-x可以随意，但是y一定要auto，否则div会被截断*/
+        /*如果特殊需要，可以在里面嵌套一层div限制高度，外层不要动*/
+    &#125;
+&lt;/style>
+&lt;div class="item">
+    &lt;div class="item__content">1&lt;/div>
+    &lt;div class="item__content">2&lt;/div>
+    &lt;div class="item__content">3&lt;/div>
+    &lt;!--省略若干行->
+&lt;/div>
+&lt;script type="text/javascript">
+    // 修改随机颜色为了看起来更清楚，
+    // 修改随机高度为了占位
+    [...document.querySelectorAll(".item__content")].map(a=>&#123;
+        a.style.background = "#" + Math.random().toString(16).slice(2, 8)
+        //随机颜色
+        a.style.height = Math.floor(50 + Math.random() * 500) + "px"
+        //随机高度
+    &#125;);
+&lt;/script>
+
+
+
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+  </entry>
+  <entry>
+    <title>使用Charles抓包工具通关最近很火的小游戏羊了个羊</title>
+    <url>/maxzhang_books//pages/ba5f37/</url>
+    <content><![CDATA[最近微信小程序有款小游戏突然火了起来
+试玩了一下、好难啊
+
+抓包看一波
+手机端可以看到游戏开始有两个请求出去了
+
+查看请求response数据得知这是两个地图信息
+那我们就重写第二关的数据为第一关
+这里使用简单方法 重写请求中的map_id参数
+打开Charles
+这里使用Charles是因为楼主太穷没钱买🎾
+
+
+配置proxy信息
+
+手机端与PC处于同一局域网内
+把配置的信息作为全局proxy设置到手机
+过程:略
+开启抓包
+一切正常，证书无误
+添加重写项目点击菜单栏tools中rewrite
+勾选 Enable Rewrite
+点击左侧add添加重写项
+点击右侧上方add添加重写目标
+点击右侧下方add添加重写规则
+一路ok完成配置
+手机端重新进入游戏开始奔放
+最终装X结果
+
+本文完]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+      <tags>
+        <tag>抓包</tag>
+        <tag>charles</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>幻兽帕鲁服务器配置说明及问题</title>
+    <url>/maxzhang_books//pages/4d5cf7/</url>
+    <content><![CDATA[爆内存目前看来可以通过把Linux的Swap(Windows上应该叫虚拟内存，但是两者本质不一样)设置更大来解决，我设置了32G的swap，目前一整天没有爆。或者使用Linux脚本，让服务器一天重启一次即可。这个服务器爆内存的本质是内存清理没有做好，而不是真的需要这么多内存。
+服务器指令Palworld给服务器管理员设置了一系列指令，可以在这个网站查找到
+幻兽帕鲁服务器指令
+在这之前，需要对玩家的管理员资格进行认证 原版教程在这里
+服务器认证教程
+开服之前可以在服务器根目录 DefaultPalWorldSettings.ini 这个文件里，通过修改AdminPassword=“”这个参数来设定服务器密码
+开服之后，可以通过修改Pal/Saved/Config/LinuxServer/PalWorldSettings.ini来修改服务器配置
+将DefaultPalWorldSettings.ini 里的参数粘贴进去即可
+之后再服务器聊天框里输入&#x2F;AdminPassword 你的密码 来认证为管理员管理员可以用的指令大致如下
+
+
+
+Command 命令
+Description 描述
+
+
+
+&#x2F;Shutdown {Seconds} {MessageText}
+Gracefully shuts down server with an optional timer and&#x2F;or message to notify players in your server.使用可选的计时器和&#x2F;或消息正常关闭服务器，以通知服务器中的玩家。
+
+
+&#x2F;DoExit
+Forcefully shuts down the server immediately. It is not recommended to use this option unless you’ve got a technical problem or are okay with potentially losing data.立即强制关闭服务器。不建议使用此选项，除非您遇到技术问题或可以接受可能丢失数据的情况。
+
+
+&#x2F;Broadcast {MessageText}
+Broadcasts a message to all players in the server.向服务器中的所有玩家广播消息。
+
+
+&#x2F;KickPlayer {PlayerUID or SteamID}
+Kicks player from the server. Useful for getting a player’s attention with moderation.将玩家踢出服务器。有助于适度地吸引玩家的注意力。
+
+
+&#x2F;BanPlayer {PlayerUID or SteamID}
+Bans player from the server. The Player will not be able to rejoin the server until they are unbanned.禁止玩家进入服务器。玩家在解禁之前将无法重新加入服务器。
+
+
+&#x2F;TeleportToPlayer {PlayerUID or SteamID}
+INGAME ONLY Immediately teleport to the target player仅限游戏内 立即传送到目标玩家
+
+
+&#x2F;TeleportToMe {PlayerUID or SteamID}
+INGAME ONLY Immediately teleports target player to you.仅限游戏内 立即将目标玩家传送到您身边。
+
+
+&#x2F;ShowPlayers
+Shows information on all connected players显示所有已连接玩家的信息
+
+
+&#x2F;Info
+Shows server information 显示服务器信息
+
+
+&#x2F;Save
+Save the world data to disk. Useful to ensure your Pal, player, and other data is saved before stopping the server or performing a risky gameplay option.将世界数据保存到磁盘。有助于确保您的好友、玩家和其他数据在停止服务器或执行有风险的游戏选项之前得到保存。
+
+
+在服务器的设置文件里，还有其他的设置可以调整。注意，行内不能换行
+设置项中文释义Difficulty难度DayTimeSpeedRate白天时间速率NightTimeSpeedRate夜间时间速率ExpRate经验值率PalCaptureRatePal捕获率PalSpawnNumRatePal出现率PalDamageRateAttackPal攻击伤害倍率PalDamageRateDefense对Pal的防御伤害倍率PlayerDamageRateAttack玩家攻击伤害倍率PlayerDamageRateDefense对玩家的防御伤害倍率PlayerStomachDecreaceRate玩家饥饿消耗率PlayerStaminaDecreaceRate玩家耐力消耗率PlayerAutoHPRegeneRate玩家自动HP恢复率PlayerAutoHpRegeneRateInSleep玩家睡眠HP恢复率PalStomachDecreaceRatePal饥饿消耗率PalStaminaDecreaceRatePal耐力消耗率PalAutoHPRegeneRatePal自动HP恢复率PalAutoHpRegeneRateInSleepPal睡眠HP恢复率(Palbox中)BuildObjectDamageRate建筑物伤害倍率BuildObjectDeteriorationDamageRate建筑物损耗率CollectionDropRate采集物品掉落倍率CollectionObjectHpRate可采集对象HP倍率CollectionObjectRespawnSpeedRate可采集对象重生间隔EnemyDropItemRate敌人掉落物品倍率DeathPenalty死亡惩罚(无：无丢失，物品：不带装备的丢失物品，物品和装备：丢失物品和装备，全部：丢失所有物品、装备、伙伴(库存中))None : No lost, Item : Lost item without equipment, ItemAndEquipment : Lost item and equipment, All : Lost All item, equipment, pal(in inventory)GuildPlayerMaxNum公会最大玩家数PalEggDefaultHatchingTimePal蛋孵化时间(小时)ServerPlayerMaxNum服务器最大玩家数ServerName服务器名称ServerDescription服务器描述AdminPassword管理员密码ServerPassword设置服务器密码PublicPort公共端口号PublicIP公共IPRCONEnabled启用RCONRCONPortRCON端口号
+
+给开服的坛友推荐用RCON管理后端
+效果如此，类似于在游戏里输入管理员密码之后控制服务器可以关闭服务器，T人之类的。
+我用的是之前MC开服时候用的RCON控制台。你们也可以换自己的，地址如下
+https://github.com/zkhssb/NectarRCON
+
+关于存档删除如上，存档损坏之后需要修复
+如果有对应玩家PID，可以进入PalServer\Pal\Saved\SaveGames\0\&lt;HEX&gt;\Players\文件夹，删除对应的文件 
+PID&#x3D;10进制FileName&#x3D;16进制
+
+
+如果没有的话，询问一下玩家最后登录的时间，通过最后存档时间来查询存档。
+查到之后删除玩家对应存档 即可新建存档玩家PID获取
+在RCON后台输入ShowPlayers
+可以查看当前在线玩家Name，PID，SteamID
+
+]]></content>
+      <categories>
+        <category>学习笔记</category>
+      </categories>
+      <tags>
+        <tag>幻兽帕鲁</tag>
+        <tag>palworld</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>映射操作</title>
     <url>/maxzhang_books//pages/c50ed5/</url>
     <content><![CDATA[
@@ -2630,1837 +4461,6 @@ networks:
       </tags>
   </entry>
   <entry>
-    <title>页面内广告屏蔽检测</title>
-    <url>/maxzhang_books//pages/5b530e/</url>
-    <content><![CDATA[偶尔会做一些公众号之类的二维码放在网页里
-但是后来看到被广告插件给屏蔽了
-虽然理解，但还是很不舒服
-记录一个耍赖的思路、、
-
-
-入门-检测变量
-代码如下
-
-ad.js
-
-var ad_loaded = 1;
-
-
-index.js
-
-if (typeof (ad_loaded) === undefined) &#123;
-    //做些什么让网页不太正常的样子
-&#125;
-
-这样就是一个简单一些的检测方式了
-进阶-检测元素思路不变
-我们不在使用全局变量的方式
-首先分析广告拦截器的规则
-
-拦截指定目录内的文件的加载
-拦截指定文件的加载
-
-目前先记录这两种都检测方式
-我们只需要判断指定的元素在页面内是否有正常加载即可
-function checker() &#123;
-    //移动端不判断
-    if (/mobile|android/i.test(navigator.userAgent)) return;
-    window.comments &amp;&amp; window.comments.setAttribute("style", "!important");
-    var img = document.querySelector('a > img[src*="某个被拦截器拦截的目录或文件"]');
-    var isAdblocker = (typeof adblock === 'undefined');
-    if (
-        (img &amp;&amp; window.getComputedStyle(img).display === 'none') ||
-        (img &amp;&amp; window.getComputedStyle(img.parentElement).display === 'none')
-    ) &#123;
-        //获取页面主要的body容器
-        var sponsor = document.querySelector('#main-content');
-        var prompt = document.createElement('div');
-        prompt.style = 'border: 1px solid #c6c6c6;border-radius: 4px;background-color: #f5f2f0;padding: 15px; font-size: 14px;';
-        prompt.innerHTML = '&lt;p>您使用了广告拦截器，导致本站内容无法显示。&lt;/p>&lt;p>请将 本站 加入白名单，解除广告屏蔽后，刷新页面。谢谢。&lt;/p>';
-        //替换页面内容
-        sponsor.parentNode.replaceChild(prompt, sponsor);        
-    &#125;
-&#125;
-
-这样，就能基本保障页面的广告可以有效的加载啦
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-      <tags>
-        <tag>广告</tag>
-        <tag>google联盟</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>MySQL服务无法启动，错误代码1067</title>
-    <url>/maxzhang_books//pages/51b942/</url>
-    <content><![CDATA[偶然间一次服务器意外重启
-重启过后发现MySQL服务停止
-手动启动之，发现无法启动
-错误代码1067，进程意外终止
-
-
-遂开始排查问题，首先想到的可能就是my.ini文件出了问题
-但是已经忘了写过什么东西了，毕竟不是专业的运维
-先看看是什么错误吧，老路子 Windows事件查看器
-查看器中找到最近的MySQL的错误信息发现错误详情
-
-Windows 事件查看器–》Windows日志–》应用程序
-
-InnoDB: Attempted to open a previously opened tablespace. Previous tablespace mysql&#x2F;slave_worker_info uses space ID: 5 at filepath: .\mysql\slave_worker_info.ibd. Cannot open tablespace wxmp&#x2F;cm_visit_total which uses space ID: 5 at filepath: .\wxmp\cm_visit_total.ibd
-
-For more information, see Help and Support Center at http:&#x2F;&#x2F;www.mysql.com.  
-
-好像是因为重启造成了某个数据库文件异常打不开了 233333
-没怎么遇到过的问题，Google之。。。
-解决方案很多，用了最简单的一个
-在my.ini文件的[mysqld]节点下
-插入 innodb_force_recovery &#x3D; 1
-然后重启服务器，完成。。
-有些情况可能不奏效，具体情况具体分析，碰到的不多。
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-      <tags>
-        <tag>mysql</tag>
-        <tag>1067</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>sqlserver中字符串转义和一些特殊字符的处理</title>
-    <url>/maxzhang_books//pages/a6bb6d/</url>
-    <content><![CDATA[
-通常，我们为了防止程序SQL语句错误以及SQL注入，单引号必须经过处理。
-
-
-
-有2种办法：
-使用参数，比如SELECT * FROM yourTable WHERE name &#x3D; @name;
-
-如果不用参数，而用字符串拼接的话，单引号必须经过判断并替换，在数据库中，用2个单引号代表1个实际的单引号。所以，如果是拼接方式，需要用String.Replace(“’”, “””)来替换一下，将1个单引号替换为2个就没有问题了。
-
-
-一. SQL Injection及其防范的基本知识可能大家都知道，SQL注入主要是利用字符型参数输入的检查漏洞。
-比如说，程序中有这样的查询：
-string sql &#x3D; &quot;SELECT * FROM SiteUsers WHERE UserName&#x3D;&quot; + userName + &quot;&quot;; 
-其中的userName参数是从用户界面上输入的。
-如果是正常的输入，比如”Peter”，SQL语句会串接成：
-&quot;SELECT * FROM SiteUsers WHERE UserName&#x3D;Peter&quot;; 
-如果攻击者输入的是下面的字符串：
-&quot;xxx; DROP TABLE SiteUsers WHERE 1&#x3D;1 or UserName&#x3D;xxx&quot; 
-此时SQL语句会变成下面这个样子：
-&quot;SELECT * FROM SiteUsers WHERE UserName&#x3D;xxx; DROP TABLE SiteUsers WHERE 1&#x3D;1 or UserName&#x3D;xxx&quot;; 
-其结果，得到执行的是两个SQL语句，第二个语句的后果就比较严重了。
-防止注入的方法其实很简单，只要把用户输入的单引号变成双份就行了：
-string sql &#x3D; &quot;SELECT * FROM SiteUsers WHERE UserName&#x3D;&quot; + userName.Replace(&quot;&quot;,&quot;&quot;) + &quot;&quot;; 
-这样，如果输入的是上面那种恶意参数，整个SQL语句会变成：
-&quot;SELECT * FROM SiteUsers WHERE UserName&#x3D;xxx; DROP TABLE SiteUsers WHERE 1&#x3D;1 or UserName&#x3D;xxx&quot;; 
-被执行的还是一个SQL语句，整个粗体部分都成为参数值。一般的做法，是在程序中统一调用下面这样的共通函数，对参数进行处理：
-private string SafeSqlLiteral(string inputSQL) 
-&#123; 
-return inputSQL.Replace(&quot;&quot;, &quot;&quot;); 
-&#125; 
-
-由于很多人会疏忽这种单引号替换，所以真正安全的做法是使用参数化查询。
-
-二. 参数化查询在ADO.NET中，提供了一种参数化查询方法，可以替代上面这种拼接SQL语句的做法。
-参数化查询的具体实现是：
-（1）组织一个夹带参数名的SQL语句，作为SqlCommand的CommandText。
-（2）使用Parameters.Add方法设置参数值。
-（3）执行SqlCommand。（这个步骤跟上面那种拼接SQL的办法是一样的。）
-下面是一个例子：
-string sql &#x3D; &quot;SELECT T2.dep_code, T2.dep_name FROM DEP &quot;; 
-sql +&#x3D; &quot; WHERE T2.dep_name like (%+ @Param + %) &quot;; 
-SqlCommand sqlCommand &#x3D; new SqlCommand(sql,cn); 
-sqlCommand.Parameters.Add(new SqlParameter(&quot;Param&quot;, s)); 
-其中的@Param就是参数名，s则是用户输入的查询条件字串。
-
-注：Oracle查询语句参数用问号表示，不是”@参数名”的形式。
-
-使用这种参数化查询的办法，防止SQL注入的任务就交给ADO.Net了。
-如果在项目中统一规定必须使用参数化查询，就不用担心因个别程序员的疏忽导致的SQL注入漏洞了。
-但是，问题还没有完，SQL注入的漏洞是堵住了，但是查询结果的正确性，参数化查询并不能帮上什么忙。
-三. 通配符问题如果使用LIKE语句进行模糊查询，会有一些特殊的通配符问题。
-SQL Server的通配符包括下划线（_）和百分号（%），分别表示单个字符和任意多字符。
-如果用户输入参数中包括这些通配符，就会出现结果不正确的问题。
-比如说：
-WHERE T2.name like (%+ @Param + %) 
-如果用户输入下划线，他期待的结果应该是name字段值含有下划线的记录
-但是结果是所有记录都会被查询出来。
-输入百分号也是如此。
-为此，在将用户输入的内容作为参数值传入之前，必须进行通配符的转义处理（英文叫做Escape），也就是说，如果用户输入的查询条件中含有通配符，必须将这些字符作为数据而不是通配符来对待。
-在SQL Server的查询语句中，将通配符转义为普通数据的方法是用方括号括起来。
-比如说，如果想要查询带有下划线的字段，正确的写法是：
-WHERE T2.name like (%+ [_] + %) 
-同样，如果想要查询带有百分号的字段，正确的写法是：
-WHERE T2.name like (%+ [%] + %) 
-所以，即使使用参数化查询，也必须在将用户输入的内容当作参数值传入SqlCommand.Parameters之前，先进行下面的处理：
-s &#x3D; s.Replace(&quot;%&quot;, &quot;[%]&quot;); 
-s &#x3D; s.Replace(&quot;_&quot;, &quot;[_]&quot;); 
-四. 方括号问题如果你足够细心，可能发现了还有一个方括号问题。
-既然方括号是用来界定数据内容的，那么如果用户输入的查询参数本身就包括方括号时，会出现什么结果呢？
-根据用户的期望，如果输入一个方括号，查询结果中应该只包括那些字段值中含有方括号的记录。
-但是实验结果表明，如果是没有配成对的单个左方括号，查询时这个左方括号会被忽略。也就是说，下面这个语句：
-WHERE T2.name like (%+ [ + %) 
-等价于下面这个语句：
-WHERE T2.name like (%+ + %) 
-这将导致查询结果中包含表中的全部记录，就像没有任何过滤条件一样。
-为此，如果用户输入的查询条件中含有左方括号的话，还必须对左方括号进行转义：
-s &#x3D; s.Replace(&quot;[&quot;, &quot;[[]&quot;); 
-
-注：右方括号没有这个问题。
-
-五. 其他注意事项按照微软的建议，凡是有可能导致问题的输入，可以在UI部分就进行检查并拒掉。
-这些可疑输入包括：
-
-分号（；）：多个查询语句之间的分隔符，注入攻击时的恶意查询语句往往就是第二个查询语句。
-单引号（）：字符串数据分隔符，这是最危险的，前面已经讨论了。
-注释符（–或者&#x2F;，&#x2F;）：有些数据库可以利用注释设置一些查询引擎的行为，比如如何利用索引等。
-xp_：扩展存储过程的前缀，SQL注入攻击得手之后，攻击者往往会通过执行xp_cmdshell之类的扩展存储过程，获取系统信息，甚至控制、破坏系统。
-
-
-六、结论为了防止SQL注入，同时避免用户输入特殊字符时查询结果不准确的问题，应该做两件事：
-
-使用参数化查询。
-在使用用户输入的字符串数据设置查询参数值之前，首先调用下面的共通处理函数：
-
-private static string ConvertSql(string sql) 
-&#123; 
-&#x2F;&#x2F;sql &#x3D; sql.Replace(&quot;&quot;, &quot;&quot;); &#x2F;&#x2F; ADO.NET已经做了，不要自己做 
-sql &#x3D; sql.Replace(&quot;[&quot;, &quot;[[]&quot;); &#x2F;&#x2F; 这句话一定要在下面两个语句之前，否则作为转义符的方括号会被当作数据被再次处理 
-sql &#x3D; sql.Replace(&quot;_&quot;, &quot;[_]&quot;); 
-sql &#x3D; sql.Replace(&quot;%&quot;, &quot;[%]&quot;); 
-return sql; 
-&#125;
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-      <tags>
-        <tag>sqlserver</tag>
-        <tag>sql</tag>
-        <tag>转义</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>php与Git下基于webhook的自动化部署</title>
-    <url>/maxzhang_books//pages/baf96d/</url>
-    <content><![CDATA[前言2018年第一篇文章，没啥技术含量，权当笔记
-我们一般都会用git或者svn来管理我们的代码
-每次代码更新后还要手动的去把服务器上的代码也更新一遍
-项目小了还好  项目大了着实浪费时间
-
-
-要是服务器上的代码也能像git那样增量更新就好了
-今天就说说如何通过webhook的形式来让服务器自动拉取我们push的代码
-原理现在的Git服务器一般都会有个webhook服务
-什么意思呢？
-就是我们在执行了push、merge等一系列的操作的时候
-Git服务器会发送一个请求到我们指定的URL
-并且会把此次动作的相关数据也发送过去
-例这里我们使用开源中国的码云演示
-在帮助文档中可以看到
-当我们发生push之类的操作的时候
-Git服务器会像我们指定的url发送以下数据
-&#123;
-    &quot;before&quot;: &quot;fb32ef5812dc132ece716a05c50c7531c6dc1b4d&quot;, 
-    &quot;after&quot;: &quot;ac63b9ba95191a1bf79d60bc262851a66c12cda1&quot;, 
-    &quot;ref&quot;: &quot;refs&#x2F;heads&#x2F;master&quot;, 
-    &quot;user_id&quot;: 13,
-    &quot;user_name&quot;: &quot;123&quot;, 
-    &quot;user&quot;: &#123;
-      &quot;name&quot;: &quot;123&quot;,
-      &quot;username&quot;: &quot;test123&quot;,
-      &quot;url&quot;: &quot;https:&#x2F;&#x2F;gitee.com&#x2F;oschina&quot;
-    &#125;, 
-    &quot;repository&quot;: &#123;
-        &quot;name&quot;: &quot;webhook&quot;, 
-        &quot;url&quot;: &quot;http:&#x2F;&#x2F;git.oschina.net&#x2F;oschina&#x2F;webhook&quot;, 
-        &quot;description&quot;: &quot;&quot;, 
-        &quot;homepage&quot;: &quot;https:&#x2F;&#x2F;gitee.com&#x2F;oschina&#x2F;webhook&quot;
-    &#125;, 
-    &quot;commits&quot;: [
-        &#123;
-            &quot;id&quot;: &quot;ac63b9ba95191a1bf79d60bc262851a66c12cda1&quot;, 
-            &quot;message&quot;: &quot;1234 bug fix&quot;, 
-            &quot;timestamp&quot;: &quot;2016-12-09T17:28:02 08:00&quot;, 
-            &quot;url&quot;: &quot;https:&#x2F;&#x2F;gitee.com&#x2F;oschina&#x2F;webhook&#x2F;commit&#x2F;ac63b9ba95191a1bf79d60bc262851a66c12cda1&quot;, 
-            &quot;author&quot;: &#123;
-                &quot;name&quot;: &quot;123&quot;, 
-                &quot;email&quot;: &quot;123@123.com&quot;, 
-                &quot;time&quot;: &quot;2016-12-09T17:28:02 08:00&quot;
-            &#125;
-        &#125;
-    ], 
-    &quot;total_commits_count&quot;: 1, 
-    &quot;commits_more_than_ten&quot;: false, 
-    &quot;project&quot;: &#123;
-        &quot;name&quot;: &quot;webhook&quot;, 
-        &quot;path&quot;: &quot;webhook&quot;, 
-        &quot;url&quot;: &quot;https:&#x2F;&#x2F;gitee.com&#x2F;oschina&#x2F;webhook&quot;, 
-        &quot;git_ssh_url&quot;: &quot;git@gitee.com:oschina&#x2F;webhook.git&quot;, 
-        &quot;git_http_url&quot;: &quot;https:&#x2F;&#x2F;gitee.com&#x2F;oschina&#x2F;webhook.git&quot;, 
-        &quot;git_svn_url&quot;: &quot;svn:&#x2F;&#x2F;gitee.com&#x2F;oschina&#x2F;webhook&quot;, 
-        &quot;namespace&quot;: &quot;oschina&quot;, 
-        &quot;name_with_namespace&quot;: &quot;oschina&#x2F;webhook&quot;, 
-        &quot;path_with_namespace&quot;: &quot;oschina&#x2F;webhook&quot;, 
-        &quot;default_branch&quot;: &quot;master&quot;
-    &#125;, 
-    &quot;hook_name&quot;: &quot;push_hooks&quot;, 
-    &quot;password&quot;: &quot;pwd&quot;
-&#125;
-
-于是乎，我们就可以拿这些数据来做做文章了
-准备
-一个git仓库
-安装了web服务器与git支持的服务器
-
-步骤服务器篇1.首先我们需要为www用户创建一个ssh密钥
-切换到www用户下并生成一个rsa密钥
-su - www
-ssh-keygen -t rsa
-密钥一般生成在 &#x3D;&#x3D;&#x2F;var&#x2F;www&#x2F;.ssh&#x2F;&#x3D;&#x3D; 这个路径下
-文件名为 id_rsa
-
-创建一个可供Git服务器通知的页面
-
-网站的建立这里不再敷述
-文件内容如下
-&lt;?php
-&#x2F;&#x2F;git webhook 自动部署脚本
-&#x2F;&#x2F;项目存放物理路径
-$path &#x3D; &quot;你的项目部署路径&quot;;
-$requestBody &#x3D; file_get_contents(&quot;php:&#x2F;&#x2F;input&quot;);
-if (empty($requestBody)) &#123;
-    die(&#39;send fail&#39;);
-&#125;
-$content &#x3D; json_decode($requestBody, true);
-&#x2F;&#x2F;若是主分支且提交数大于0
-if ($content[&#39;ref&#39;]&#x3D;&#x3D;&#39;refs&#x2F;heads&#x2F;master&#39; &amp;&amp; $content[&#39;total_commits_count&#39;]&gt;0) &#123;
-    $res &#x3D; shell_exec(&quot;cd &#123;$path&#125; &amp;&amp; git pull 2&gt;&amp;1&quot;);&#x2F;&#x2F;以www用户运行
-    $res_log &#x3D; &#39;-------------------------&#39;.PHP_EOL;
-    $res_log .&#x3D; $content[&#39;user_name&#39;] . &#39; 在&#39; . date(&#39;Y-m-d H:i:s&#39;) . &#39;向&#39; . $content[&#39;repository&#39;][&#39;name&#39;] . &#39;项目的&#39; . $content[&#39;ref&#39;] . &#39;分支push了&#39; . $content[&#39;total_commits_count&#39;] . &#39;个commit：&#39; . PHP_EOL;
-    $res_log .&#x3D; $res.PHP_EOL;
-    file_put_contents(&quot;git-webhook.txt&quot;, $res_log, FILE_APPEND);&#x2F;&#x2F;追加写入
-&#125;
-echo &#39;很棒:&#39;.date(&#39;y-m-d H:i:s&#39;);
-
-以上代码相信都可以看懂
-Git发送过来的数据相当丰富
-我们可以用这些数据来做些过滤来决定是否需要更新服务器上的本地代码
-代码库篇
-创建代码仓库
-
-创建方法这里不在敷述2. 添加ssh密钥
-在项目管理中把上面步骤第一步中得到的ssh密钥添加到仓库的部署密钥中
-这样我们的web服务器就有了拉取代码的权限3.添加hook路径
-同样在项目管理中添加webhook链接
-这里可以添加一个密码，我偷懒这里没加
-需要加的话可以在hook文件中添加一个验证
-可以防止被恶意访问
-联合最后我们需要在我们的部署目录先把git初始化一次
-su - www
-git clone git仓库地址 项目部署地址
-
-然后我们往git仓库中提交一次代码更新
-稍等一下
-如果一切正常的话我们的项目目录就会自动拉取你刚才提交的代码了
-
-在hook路径中也有log记录
-不需要的话可以把代码注释掉
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-      <tags>
-        <tag>webhook</tag>
-        <tag>自动化部署</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>基于laravel的微博第三方登陆</title>
-    <url>/maxzhang_books//pages/13c5e0/</url>
-    <content><![CDATA[简介现在的网站大部分都包含有社会化登陆系统
-这里介绍一下laravel中基于Socialite扩展包的微博登陆接入
-
-
-Socialite(翻译自官方文档)安装1.Composer安装方式，这里推荐composer安装方式
-Composer require socialiteproviders&#x2F;weibo
-
-2.注册服务提供者 Service Provider
-如果你已经安装过其他的，需要先从 &#x3D;&#x3D;config\app.php&#x3D;&#x3D; 中 &#x3D;&#x3D;Providers&#x3D;&#x3D; 移除  &#x3D;&#x3D;Laravel\Socialite\SocialiteServiceProvider&#x3D;&#x3D;
-
-在 &#x3D;&#x3D;config\app.php&#x3D;&#x3D; 中的 &#x3D;&#x3D;Providers&#x3D;&#x3D; 添加 &#x3D;&#x3D;\SocialiteProviders\Manager\ServiceProvider::class&#x3D;&#x3D;
-
-
-&#39;providers&#39; &#x3D;&gt; [
-    &#x2F;&#x2F; 移除 &#39;Laravel\Socialite\SocialiteServiceProvider&#39;,
-    \SocialiteProviders\Manager\ServiceProvider::class, 
-];
-
-3.添加Socialite门面(Facades)
-&#x3D;&#x3D;config\app.php&#x3D;&#x3D; 中的 &#x3D;&#x3D;aliases&#x3D;&#x3D; 添加 &#x3D;&#x3D;Laravel\Socialite\Facades\Socialite::class&#x3D;&#x3D;
-
-&#39;aliases&#39; &#x3D;&gt; [
-    &#39;Socialite&#39; &#x3D;&gt; Laravel\Socialite\Facades\Socialite::class,
-];
-3.添加事件监听器
-在 &#x3D;&#x3D;&#x2F;Providers&#x2F;EventServiceProvider&#x3D;&#x3D; 中的 &#x3D;&#x3D;listen&#x3D;&#x3D; 添加 &#x3D;&#x3D;SocialiteProviders\Manager\SocialiteWasCalled&#x3D;&#x3D;
-
-在 &#x3D;&#x3D;SocialiteProviders\Manager\SocialiteWasCalled[]&#x3D;&#x3D; 创建监视者
-
-添加的监视器为 &#x3D;&#x3D;’SocialiteProviders\Weibo\WeiboExtendSocialite@handle’&#x3D;&#x3D;
-
-
-protected $listen &#x3D; [
-    \SocialiteProviders\Manager\SocialiteWasCalled::class &#x3D;&gt; [
-        &#39;SocialiteProviders\Weibo\WeiboExtendSocialite@handle&#39;,
-    ],
-];
-4.添加配置信息接着是为第三方登陆提供基本的服务凭据
-
-这些信息你可以放在 &#x3D;&#x3D;config&#x2F;service.php&#x3D;&#x3D; 中
-也可以放在env文件中
-
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-        <category>Php</category>
-      </categories>
-      <tags>
-        <tag>laravel</tag>
-        <tag>三方登陆</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>Laravel中导入自己的类库</title>
-    <url>/maxzhang_books//pages/0446f1/</url>
-    <content><![CDATA[laravel 5 如何导入自己所创建的类
-首先在app下创建一个xxx文件(我的命名为ddl),并在里面创建一个Classes文件夹(不能命名为 class 会与系统的定义有冲突),最后在里面创建一个department.php文件用来定义类。目录文件app\DDL\Classes
-
-
-
-那么如何导入自己所定义的这个类呢。第一种方法。在composer.json中的”psr-4”中加入
-&quot;DDL\\&quot;:&quot;app&#x2F;DDL&#x2F;&quot;
-
-然后在终端执行以下语句，用来加载路径.
-composer dump-autoload
-
-当执行了以上操作以后，便可以直接引入自己类所在的文件路径了。
-use DDL\Classes\Department;
-
-第二种方法。
-首先，文件夹以及文件路径如上图(第一种方法)所示.
-在bootstrap&#x2F;autoload.php中加载你类所在的路径.
-require __DIR__.&#39;&#x2F;..&#x2F;app&#x2F;DDL&#x2F;Classes&#x2F;Department.php&#39;;
-如果还有其他的简便方法，谢谢指出，共同学习。
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-        <category>Php</category>
-      </categories>
-      <tags>
-        <tag>laravel</tag>
-        <tag>类库</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>linux环境下安装PHP扩展swoole</title>
-    <url>/maxzhang_books//pages/7444ff/</url>
-    <content><![CDATA[swoole linux环境下的安装最近在折腾一个伪直播页面，需求中有用到评论
-开始在想直接ajax直接实现，不过想了想觉得对数据库读写太过频繁
-而且对服务器压力也挺大的
-
-百度一番发现了这么个东西
-简介
-Swoole可以广泛应用于互联网、移动通信、企业软件、网络游戏、物联网、车联网、智能家庭等领域。 使用PHP+Swoole作为网络通信框架，可以使企业IT研发团队的效率大大提升，更加专注于开发创新产品。
-
-
-Swoole底层内置了异步非阻塞、多线程的网络IO服务器。PHP程序员仅需处理事件回调即可，无需关心底层。与Nginx&#x2F;Tornado&#x2F;Node.js等全异步的框架不同，Swoole既支持全异步，也支持同步。
-
-
-Swoole是开源免费的自由软件，授权协议是Apache2.0。企业和开发者均可免费使用Swoole的代码，并且在Swoole之上所作的修改可用于商业产品，无需开源。
-
-以上是摘自swoole官网的原话，废话不多说，我们进入正题
-关于环境支持我们从官网了解到swoole仅支持linux&#x2F;freebsd&#x2F;mac
-即是说不知windows系统，如果你非要在win下使用的话，请装虚拟机(得不偿失)
-安装方案一swoole目前已经加入php的官方扩展库
-即是说它已经是PHP的一枚扩展了
-所以我们这里可以使用一种更便捷的安装方式
-pecl install swoole
-
-不过这种方式需要本机的phpize支持
-这里我没有使用这种方式，具体的问题跟流程就不说了
-总之它需要你前置phpize支持
-这种方式安装结束后需要在php.ini文件中添加扩展
-extension&#x3D;swoole.so
-
-方案二首先我们需要下载swoole到我们本地
-这里我偷懒直接下到本地在传到服务器上了
-在linux下cd到目标目录里
- .&#x2F;configure --with-php-config&#x3D;&#x2F;usr&#x2F;bin&#x2F;php-config
- &#x2F;&#x2F;这里(&#x2F;usr&#x2F;bin&#x2F;php-config)是你的php-config文件的路径
- 
-
-sudo make
-
-sudo make install
-
-这一步如果没有报错的话就安装成功了(仿佛说了句废话)
-安装好后我们来测试一下是否安装成功
-php -m
-
-如果能看到swoole就表示安装成功了
-好了就先到这吧- -
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-        <category>PHP</category>
-      </categories>
-      <tags>
-        <tag>Linux</tag>
-        <tag>Swoole</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>Memcache PHP 使用笔记</title>
-    <url>/maxzhang_books//pages/90ad20/</url>
-    <content><![CDATA[Memcache PHP 使用笔记最近在做网站迁移
-看到之前的一个网站目录下Cache文件里上万的缓存文件真是害怕
-新的服务器上配置了memcache扩展
-
-
-于是乎准备折腾一下看看能不能把之前的文件缓存升级为Memcache
-查了下Memcache的相关文档
-这里我们用到3个主要函数
-Connect(host,port)Memcache的服务端连接函数
-第一个参数是Memcache服务器地址
-第二参数是Memcache的端口号（为Memcache服务默认监听端口）
-会返回一个bool值来告诉你是否连接成功
-例
-$mem &#x3D; new Memcache;  
-$mem-&gt;connect(&quot;127.0.0.1&quot;, 11211);&#x2F;&#x2F;11211为Memcache服务默认监听端口
-
-Set(key,value,type,time)保存一个数据到Memcache服务器上
-第一个参数是数据的key，用来定位一个数据（索引）
-第二个参数是需要保存的数据内容，这里是一个字符串
-第三个参数是一个标记，一般设置为0或者MEMCACHE_COMPRESSED（压缩）
-第四个参数是数据的有效期，单位是秒，如果设置为0，则是永远有效
-例
-$mem &#x3D; new Memcache;  
-$mem-&gt;connect(&quot;127.0.0.1&quot;, 11211);
-$mem-&gt;set(md5($key), $value, 0, $expire);
-这里为了去重我把键名用md5加密了一遍
-还有一个add跟replace方法就不在介绍了
-Get(key)从Memcache服务器端获取一条数据
-它只有一个参数，就是需要获取数据的key例
-$mem &#x3D; new Memcache;  
-$mem-&gt;connect(&quot;127.0.0.1&quot;, 11211);
-$mem-&gt;set(md5($key), $value, 0, $expire);
-$val &#x3D; $mem-&gt;get(md5($key));
-
-然后我们就可以拿着这个值为所欲为了
-另外在介绍两个函数，我是不常用
-delete(key)
-删除指定的数据
-flush();
-清空Memcache服务器内的所以数据
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-        <category>PHP</category>
-      </categories>
-      <tags>
-        <tag>Memcache</tag>
-        <tag>缓存</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>Linux中的cron计划任务配置详解</title>
-    <url>/maxzhang_books//pages/f3c6cf/</url>
-    <content><![CDATA[cron来源于希腊单词chronos（意为“时间”）
-这里指Linux系统下一个自动执行指定任务的程序（计划任务）
-
-
-1. crontab命令选项代码如下:
-#crontab -u &lt;-l, -r, -e&gt;
-
--u指定一个用户
--l列出某个用户的任务计划
--r删除某个用户的任务
--e编辑某个用户的任务
-2. cron文件语法与写法可用crontab -e命令来编辑
-编辑的是&#x2F;var&#x2F;spool&#x2F;cron下对应用户的cron文件
-也可以直接修改&#x2F;etc&#x2F;crontab文件
-具体格式如下：
-Minute Hour Day Month Week command
-分钟 小时 天 月 星期 命令
-0-59 0-23 1-31 1-12 0-6 command
-
-每个字段代表的含义如下：
-
-Minute 每个小时的第几分钟执行该任务
-Hour 每天的第几个小时执行该任务
-Day 每月的第几天执行该任务
-Month 每年的第几个月执行该任务
-DayOfWeek 每周的第几天执行该任务，0表示周日
-Command 指定要执行的程序 、脚本或命令
-
-在这些字段里，除了“Command”是必须指定的字段以外，其它字段皆为可选
-对于不指定的字段，要用“*”来填补其位置。
-3. 几个特殊符号的含义
-“*”代表取值范围内的数字,
-“&#x2F;”代表”每”,
-“-”代表从某个数字到某个数字,
-“,”分开几个离散的数字
-
-4. 关于cron配置文件&#x2F;etc&#x2F;crontabcron 的主配置文件是 &#x2F;etc&#x2F;crontab，它包括下面几行：
-SHELL&#x3D;&#x2F;bin&#x2F;bash
-PATH&#x3D;&#x2F;sbin:&#x2F;bin:&#x2F;usr&#x2F;sbin:&#x2F;usr&#x2F;bin
-MAILTO&#x3D;root
-HOME&#x3D;&#x2F;
-# run-parts
-01 * * * * root run-parts &#x2F;etc&#x2F;cron.hourly
-02 4 * * * root run-parts &#x2F;etc&#x2F;cron.daily
-22 4 * * 0 root run-parts &#x2F;etc&#x2F;cron.weekly
-42 4 1 * * root run-parts &#x2F;etc&#x2F;cron.monthly
-
-前四行是用来配置 cron 任务运行环境的变量：
-SHELL 变量的值指定shell 环境（此处默认为 bash shell）
-PATH 变量定义用来执行命令的程序路径
-cron 任务的输出被邮寄给 MAILTO 变量定义的用户名，如果 MAILTO 变量被定义为空白字符串（MAILTO&#x3D;””），电子邮件就不会被寄出
-HOME 变量可以用来设置在执行命令或脚本时使用的主目录。
-如在 &#x2F;etc&#x2F;crontab 文件中run-parts部分所示
-它使用 run-parts 脚本来执行存在于 &#x2F;etc&#x2F;cron.hourly、&#x2F;etc&#x2F;cron.daily、&#x2F;etc&#x2F;cron.weekly 和 &#x2F;etc&#x2F;cron.monthly 目录中的脚本，这些脚本被相应地按照预设时间在每小时、每日、每周、或每月执行。这些目录中的文件应该是 shell 脚本，并且具有可执行权限(chmod +x filename)。
-如果某 cron 任务需要根据调度来执行，而不是每小时、每日、每周、或每月地执行，它可以被添加到&#x2F;etc&#x2F;cron.d目录中。该目录中的所有文件使用和 &#x2F;etc&#x2F;crontab 中一样的语法。
-每次编辑完某个用户的cron设置后，cron自动在&#x2F;var&#x2F;spool&#x2F;cron下生成一个与此用户同名的文件，此用户的cron信息都记录在这个文件中，这个文件是不可以直接编辑的，只可以用crontab -e 来编辑。
-cron启动后每过一份钟读一次这个文件，检查是否要执行里面的命令。因此此文件修改后不需要重新启动cron服务。
-5. 常见cron示例参考
-5  * * * * ls 指定每小时的第5分钟执行一次ls命令
-30 5 * * * ls 指定每天的 5:30 执行ls命令
-30 7 8 * * ls 指定每月8号的7：30分执行ls命令
-30 5 8 6 * ls 指定每年的6月8日5：30执行ls命令
-30 6 * * 0 ls 指定每星期日的6:30执行ls命令[注：0表示星期天，1表示星期1，以此类推，也可以用英文来表示，sun表示星期天，mon表示星期一等。]30 3 10,20 * * ls 每月10号及20号的3：30执行ls命令[注：“，”用来连接多个不连续的时段]
-25 8-11 * * * ls 每天8-11点的第25分钟执行ls命令[注：“-”用来连接连续的时段]
-*&#x2F;15 * * * * ls 每15分钟执行一次ls命令 [即每个小时的第0 15 30 45 60分钟执行ls命令 ]
-30 6 *&#x2F;10 * * ls 每个月中，每隔10天6:30执行一次ls命令[即每月的1、11、21、31日是的6：30执行一次ls命令 ]每天7：50以root 身份执行&#x2F;etc&#x2F;cron.daily目录中的所有可执行文件
-50 7 * *  * root run-parts  &#x2F;etc&#x2F;cron.daily [ 注：run-parts参数表示，执行后面目录中的所有可执行文件第10、20、30分钟输出到&#x2F;tmp&#x2F;cron1.txt：
-10,20,30 * * * * echo “第10、20、30分钟输出一次” &gt;&gt; &#x2F;tmp&#x2F;cron1.txt以用户root的身份每两小时就运行某个程序：
-0 *&#x2F;2 * * * root &#x2F;usr&#x2F;bin&#x2F;somecommand &gt;&gt; &#x2F;dev&#x2F;null 2&gt;&amp;1
-
-6. 特别提示A、cron配置文件路径
-#vi &#x2F;etc&#x2F;crontabB、重启cron的方法
-#&#x2F;etc&#x2F;rc.d&#x2F;init.d&#x2F;crond restart
-Usage: &#x2F;etc&#x2F;rc.d&#x2F;init.d&#x2F;crond &#123;start|stop|status|reload|restart|condrestart&#125;
-
-C、别忘了将脚本改成可执行
-chmod +x filename
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-        <category>Linux</category>
-      </categories>
-      <tags>
-        <tag>Linux</tag>
-        <tag>Cron</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>SpringMvc验证框架Validation用法及@Validated和@Valid区别</title>
-    <url>/maxzhang_books//pages/496b1a/</url>
-    <content><![CDATA[Valid注解介绍@Valid 注解类型的使用:
-
-@Null
-限制只能为null
-
-@NotNull
-限制必须不为null
-
-@AssertFalse
-限制必须为false
-
-@AssertTrue
-限制必须为true
-
-@DecimalMax(value)
-限制必须为一个不大于指定值的数字
-
-@DecimalMin(value)
-限制必须为一个不小于指定值的数字
-
-@Digits(integer,fraction)
-限制必须为一个小数，且整数部分的位数不能超过integer，小数部分的位数不能超过fraction
-
-@Future
-限制必须是一个将来的日期
-
-@Max(value)
-限制必须为一个不大于指定值的数字
-
-@Min(value)
-限制必须为一个不小于指定值的数字
-
-@Past
-限制必须是一个过去的日期
-
-@Pattern(value)
-限制必须符合指定的正则表达式
-
-@Size(max,min)
-限制字符长度必须在min到max之间
-
-@Past
-验证注解的元素值（日期类型）比当前时间早
-
-@NotEmpty
-验证注解的元素值不为null且不为空（字符串长度不为0、集合大小不为0）
-
-@NotBlank
-验证注解的元素值不为空（不为null、去除首位空格后长度为0），不同于@NotEmpty，@NotBlank只应用于字符串且在比较时会去除字符串的空格
-
-@Email
-验证注解的元素值是Email，也可以通过正则表达式和flag指定自定义的email格式
-注意，不要错用了异常类型，比如在int上不可用@size
-Validation的特殊用法基本用法不说了，网上例子很多，这里主要介绍下比较特殊情况下使用的方法。
-
-分组
-
-有的时候，我们对一个实体类需要有多中验证方式，在不同的情况下使用不同验证方式，比如说对于一个实体类来的id来说，保存的时候是不需要的，对于更新时是必须的，可以如下配置：
-public class UserModel &#123;
-
-	@NotNull(message = "&#123;id.empty&#125;", groups = &#123; First.class &#125;)
-	private int id;
-
-	@NotNull(message = "&#123;username.empty&#125;", groups = &#123; First.class, Second.class &#125;)
-	private String username;
-
-	@NotNull(message = "&#123;content.empty&#125;", groups = &#123; First.class, Second.class &#125;)
-	private String content;
-
-	public int getId() &#123;
-		return id;
-	&#125;
-
-	public void setId(int id) &#123;
-		this.id = id;
-	&#125;
-
-	public String getUsername() &#123;
-		return username;
-	&#125;
-
-	public void setUsername(String username) &#123;
-		this.username = username;
-	&#125;
-
-	public String getContent() &#123;
-		return content;
-	&#125;
-
-	public void setContent(String content) &#123;
-		this.content = content;
-	&#125;
-&#125;
-public interface First &#123;
-&#125;
-
-public interface Second &#123;
-&#125;
-通过 groups 对验证进行分组
-&#x3D;&#x3D;在不同的Action中标记不同的验证分组可以达到验证部分属性目的&#x3D;&#x3D;
-在controler中的代码如下：
-@RequestMapping(value = "/save.action", method = RequestMethod.POST)
-public String save(@Validated( &#123; Second.class &#125;) UserModel userModel, BindingResult result) &#123;
-	if (result.hasErrors()) &#123;
-		return "validate/error";
-	&#125;
-	return "redirect:/success";
-&#125;
-
-@RequestMapping(value = "/update.action", method = RequestMethod.POST)
-public String update(@Validated( &#123; First.class, Second.class &#125;) UserModel user, BindingResult result) &#123;
-	if (result.hasErrors()) &#123;
-		return "validate/error";
-	&#125;
-	return "redirect:/success";
-&#125;
-
-
-组序列
-
-默认情况下，不同组别的约束验证是无序的，然而在某些情况下，约束验证的顺序却很重要，如下面两个例子：
-（1）第二个组中的约束验证依赖于一个稳定状态来运行，而这个稳定状态是由第一个组来进行验证的。
-（2）某个组的验证比较耗时，CPU 和内存的使用率相对比较大，最优的选择是将其放在最后进行验证。因此，在进行组验证的时候尚需提供一种有序的验证方式，这就提出了组序列的概念。
-一个组可以定义为其他组的序列，使用它进行验证的时候必须符合该序列规定的顺序。在使用组序列验证的时候，如果序列前边的组验证失败，则后面的组将不再给予验证。
-下例中声明了组 GroupA.class，GroupB.class 和 Group.class，其中 default，GroupA，GroupB 均为 Group 的序列。
-public interface GroupA &#123;
-&#125;
-
-public interface GroupB &#123;
-&#125;
-
-@GroupSequence( &#123; Default.class, GroupA.class, GroupB.class &#125;)
-public interface Group &#123;
-&#125;
-
-public class User &#123;
-	@NotEmpty(message = "firstname may be empty")
-	private String firstname;
-
-	@NotEmpty(message = "middlename may be empty", groups = Default.class)
-	private String middlename;
-
-	@NotEmpty(message = "lastname may be empty", groups = GroupA.class)
-	private String lastname;
-
-	@NotEmpty(message = "country may be empty", groups = GroupB.class)
-	private String country;
-&#125;
-
-由于已经定义了组的顺序
-以下标记验证会按照定义的顺序进行验证
-若分组序列中前一个验证未通过，则接下来的验证不会继续进行
-@RequestMapping(value = "/update.action", method = RequestMethod.POST)
-public String register(@Validated(Group.class) User user, BindingResult result) &#123;
-	if (result.hasErrors()) &#123;
-		return "validate/error";
-	&#125;
-	return "redirect:/success";
-&#125;
-
-
-验证多个对象
-
-当我们在一个功能处理方法上需要验证多个模型对象时，需要通过如下形式来获取验证结果：
-@RequestMapping("/validate/multi")
-public String multi(@Valid @ModelAttribute("a") A a, BindingResult aErrors, @Valid @ModelAttribute("b") B b, BindingResult bErrors) &#123;
-
-	if (aErrors.hasErrors()) &#123; //如果a模型对象验证失败
-		return "validate/error";
-	&#125;
-	if (bErrors.hasErrors()) &#123; //如果a模型对象验证失败
-		return "validate/error";
-	&#125;
-	return "redirect:/success";
-&#125;
-
-每一个模型对象后边都需要跟一个Errors或BindingResult对象来保存验证结果，其方法体内部可以使用这两个验证结果对象来选择出错时跳转的页面或处理的逻辑。
-
-Junit测试
-
-当自定义拓展Validation时，可以使用如下方法进行测试：
-@Test
-public void testValidate() &#123;
-	AnnotationDescriptor&lt;EqualsAny> descriptor = new AnnotationDescriptor&lt;EqualsAny>(EqualsAny.class);
-	EqualsAny equalsAny = AnnotationFactory.create(descriptor);
-	EqualsAnyValidator equalsAnyValidator = new EqualsAnyValidator();
-	equalsAnyValidator.initialize(equalsAny);
-	Assert.assertTrue(equalsAnyValidator.isValid("123", null));
-&#125;
-
-
-Spring支持往ConstraintValidator里面注入bean对象。例如在EqualsAnyValidator中利用@Resource注解注入其他Bean对象
-
-Valid与Validdated的区别Spring Validation验证框架对参数的验证机制提供了@Validated（Spring’s JSR-303规范，是标准JSR-303的一个变种），javax提供了@Valid（标准JSR-303规范），配合BindingResult可以直接提供参数验证结果。其中对于字段的特定验证注解比如@NotNull等网上到处都有，这里不详述
-在检验Controller的入参是否符合规范时，使用@Validated或者@Valid在基本验证功能上没有太多区别。但是在分组、注解地方、嵌套验证等功能上两个有所不同：
-
-分组
-
-：提供了一个分组功能，可以在入参验证时，根据不同的分组采用不同的验证机制，这个网上也有资料，不详述。```@Valid```：作为标准JSR-303规范，还没有吸收分组的功能。
-
-
-2. 注解地方
-
-&#96;&#96;&#96;@Validated&#96;&#96;&#96; ：可以用在类型、方法和方法参数上。但是不能用在成员属性（字段）上
-
-&#96;&#96;&#96;@Valid&#96;&#96;&#96; ：可以用在方法、构造函数、方法参数和成员属性（字段）上
-
-两者是否能用于成员属性（字段）上直接影响能否提供嵌套验证的功能。
-
-
-
-3. 嵌套验证
-
-在比较两者嵌套验证时，先说明下什么叫做嵌套验证。比如我们现在有个实体叫做Item：
-&#96;&#96;&#96;java
-public class Item &#123;
-
-    @NotNull(message &#x3D; &quot;id不能为空&quot;)
-    @Min(value &#x3D; 1, message &#x3D; &quot;id必须为正整数&quot;)
-    private Long id;
-
-    @NotNull(message &#x3D; &quot;props不能为空&quot;)
-    @Size(min &#x3D; 1, message &#x3D; &quot;至少要有一个属性&quot;)
-    private List&lt;Prop&gt; props;
-&#125;
-
-Item带有很多属性，属性里面有属性id，属性值id，属性名和属性值，如下所示：
-public class Prop &#123;
-
-    @NotNull(message = "pid不能为空")
-    @Min(value = 1, message = "pid必须为正整数")
-    private Long pid;
-
-    @NotNull(message = "vid不能为空")
-    @Min(value = 1, message = "vid必须为正整数")
-    private Long vid;
-
-    @NotBlank(message = "pidName不能为空")
-    private String pidName;
-
-    @NotBlank(message = "vidName不能为空")
-    private String vidName;
-&#125;
-属性这个实体也有自己的验证机制，比如属性和属性值id不能为空，属性名和属性值不能为空等。现在我们有个ItemController接受一个Item的入参，想要对Item进行验证，如下所示：
-@RestController
-public class ItemController &#123;
-
-    @RequestMapping("/item/add")
-    public void addItem(@Validated Item item, BindingResult bindingResult) &#123;
-        doSomething();
-    &#125;
-&#125;
-在上图中，如果Item实体的props属性不额外加注释，只有@NotNull和@Size，无论入参采用@Validated还是@Valid验证，Spring Validation框架只会对Item的id和props做非空和数量验证，不会对props字段里的Prop实体进行字段验证，也就是@Validated和@Valid加在方法参数前，都不会自动对参数进行嵌套验证。也就是说如果传的List&lt;Prop&gt;中有Prop的pid为空或者是负数，入参验证不会检测出来。
-为了能够进行嵌套验证，必须手动在Item实体的props字段上明确指出这个字段里面的实体也要进行验证。由于@Validated不能用在成员属性（字段）上，但是@Valid能加在成员属性（字段）上，而且@Valid类注解上也说明了它支持嵌套验证功能，那么我们能够推断出：@Valid加在方法参数时并不能够自动进行嵌套验证，而是用在需要嵌套验证类的相应字段上，来配合方法参数上@Validated或@Valid来进行嵌套验证。
-我们修改Item类如下所示：
-public class Item &#123;
-
-    @NotNull(message = "id不能为空")
-    @Min(value = 1, message = "id必须为正整数")
-    private Long id;
-
-    @Valid // 嵌套验证必须用@Valid
-    @NotNull(message = "props不能为空")
-    @Size(min = 1, message = "props至少要有一个自定义属性")
-    private List&lt;Prop> props;
-&#125;
-
-然后我们在ItemController的addItem函数上再使用@Validated或者@Valid，就能对Item的入参进行嵌套验证。此时Item里面的props如果含有Prop的相应字段为空的情况，Spring Validation框架就会检测出来，bindingResult就会记录相应的错误。
-总结一下@Validated和@Valid在嵌套验证功能上的区别：
-@Validated ：用在方法入参上无法单独提供嵌套验证功能。不能用在成员属性（字段）上，也无法提示框架进行嵌套验证。能配合嵌套验证注解@Valid进行嵌套验证。
-@Valid ：用在方法入参上无法单独提供嵌套验证功能。能够用在成员属性（字段）上，提示验证框架进行嵌套验证。能配合嵌套验证注解@Valid进行嵌套验证。
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>Task用法小记</title>
-    <url>/maxzhang_books//pages/76cbc5/</url>
-    <content><![CDATA[闲来无事
-学点新知识
-之前就看过Task见过类似的用法
-就是没有特意的去了解这个类
-今天来了解下顺便记个笔记、、、
-
-
-本质Task是一个类，它是基于任务的异步模式而产生的
-首次引入在Framework 4中
-看到这里你一定会想到多线程Thread与线程池ThreadPool
-而Task跟线程池的功能是很相似的
-当我们用Task开启新任务的时候，系统会从线程池中调用线程
-而Thread会在每次实例化的时候创建一个新的线程
-
-如果你需要一个长时间的操作，请使用Task（Acton，TaskCreationOptions）构造函数中的TaskCreationOptions.LongRunning,暗示任务调度器，将这个线程放在非线程池上执行
-
-Task的启动方式StartNew Task(Action)
-class Program
-   &#123;
-       static void Main(string[] args)
-       &#123;
-           Task t &#x3D; new Task(DoA);
-           t.Start();
-           Console.ReadKey();
-       &#125;
-       static void DoA()
-       &#123;
-           for (int i &#x3D; 0; i &lt; 100; i++)
-           &#123;
-               Console.WriteLine(&quot;i&#x3D;&#123;0&#125;\n&quot;, i);
-           &#125;
-       &#125;
-   &#125;
-RunTask.Run(Action)
-static void Main(string[] args)
-       &#123;
-           Task.Run(() &#x3D;&gt;
-           &#123;
-               for (int i &#x3D; 0; i &lt; 50; i++)
-               &#123;
-                   Console.WriteLine(&quot;i&#x3D;&#123;0&#125;&quot;,i);
-               &#125;
-           &#125;);
-           Console.ReadKey();
-       &#125;
-
-具有返回值的TaskTask.Run(Action)
-Task&lt;int&gt; task &#x3D; Task.Run&lt;int&gt;(() &#x3D;&gt;
-         &#123;
-             int sum &#x3D; 0;
-             for (int i &#x3D; 0; i &lt; 50; i++)
-             &#123;
-                 sum +&#x3D; 1;
-             &#125;
-             return sum;
-         &#125;);
-         int result &#x3D; task.Result;
-         Console.WriteLine(&quot;运算结果是：&#123;0&#125;&quot;,result);&#x2F;&#x2F;输出50
-         Console.ReadKey();
-
-FactoryTask.Factory.StartNew(Action)
-Task t &#x3D; Task.Factory.StartNew(() &#x3D;&gt;
-            &#123;
-                for (int i &#x3D; 0; i &lt; 10; i++)
-                &#123;
-                    Console.WriteLine(&quot;i&#x3D;&#123;0&#125;&quot;, i);
-                &#125;
-            &#125;);
-Task中的wait基本用法默认情况下，Task 是有线程池中的异步线程执行
-是否执行完成，可以通过Task的的属性IsCompleted 来判断
-如果想在子线程工作完成之后，在进行后续主线程工作可以通过调用task.Wait() 来等待线程完成
-调用Wait后，当前线程会被阻塞，直到到子线程完成
-static void Main(string[] args)
-       &#123;
-           Task t &#x3D; Task.Run(() &#x3D;&gt;
-             &#123;
-                 Thread.Sleep(500);
-                 Console.WriteLine(&quot;Lance&quot;);
-                 Thread.Sleep(500);
-             &#125;);
-           Console.WriteLine(&quot;t.IsCompleted&#x3D;&quot; + t.IsCompleted);
-           t.Wait();
-           Console.WriteLine(&quot;t.IsCompleted&#x3D;&quot; + t.IsCompleted);
-       &#125;
-运行结果：
-
-具有等待时间的Waitstatic void Main(string[] args)
-       &#123;
-           Task t &#x3D; Task.Run(() &#x3D;&gt;
-             &#123;
-                 Thread.Sleep(500);
-                 Console.WriteLine(&quot;Lance&quot;);
-                 Thread.Sleep(500);
-             &#125;);
-           Console.WriteLine(&quot;t.IsCompleted&#x3D;&quot; + t.IsCompleted);
-           bool IsComplate&#x3D; t.Wait(200);
-           Console.WriteLine(&quot;wait 200毫秒后 t.IsCompleted&#x3D;&quot; + t.IsCompleted);
-           Thread.Sleep(1000);
-           Console.WriteLine(&quot;t.IsCompleted&#x3D;&quot; + t.IsCompleted);
-       &#125;
-运行结果：
-
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-        <category>C#</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>微信小程序 typeerror异常处理</title>
-    <url>/maxzhang_books//pages/aa30eb/</url>
-    <content><![CDATA[
-
-
-偶然间出现的问题
-修复方式
-修改一下 @babel/runtime/helpers/typeof.js 文件 全部替换 即可
-function _typeof2(o) &#123;
-  "@babel/helpers - typeof";
-  return (_typeof2 = "function" == typeof Symbol &amp;&amp; "symbol" == typeof Symbol.iterator ? function(o) &#123;
-      return typeof o;
-  &#125; : function(o) &#123;
-      return o &amp;&amp; "function" == typeof Symbol &amp;&amp; o.constructor === Symbol &amp;&amp; o !== Symbol.prototype ? "symbol" : typeof o;
-  &#125;)(o);
-&#125;
- 
- 
-function _typeof(o) &#123;
-  return "function" == typeof Symbol &amp;&amp; "symbol" === _typeof2(Symbol.iterator) ? module.exports = _typeof = function(o) &#123;
-      return _typeof2(o);
-  &#125; : module.exports = _typeof = function(o) &#123;
-      return o &amp;&amp; "function" == typeof Symbol &amp;&amp; o.constructor === Symbol &amp;&amp; o !== Symbol.prototype ? "symbol" : _typeof2(o);
-  &#125;, _typeof(o);
-&#125;
- 
- 
-module.exports = _typeof;
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-      <tags>
-        <tag>小程序</tag>
-        <tag>微信</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>Linux 服务器使用 Rclone 挂载 OneDrive</title>
-    <url>/maxzhang_books//pages/295498/</url>
-    <content><![CDATA[简单记录一下Linux下使用Rclone挂载OneDrive的过程
-
-
-下载安装使用脚本下载安装 Rclone：
-curl https://rclone.org/install.sh | sudo bash
-
-
-坑:rclone的证书好像过期了  如果遇到装不上的情况需要手动下载sh文件到本地并修改其中的curl部分 添加 -k 参数以跳过SSL证书验证
-
-安装完成后输入：
-rclone config
-可以看到：
-2022/01/30 21:31:53 NOTICE: Config file "/Users/maxzhang/.config/rclone/rclone.conf" not found - using defaults
-No remotes found - make a new one
-n) New remote
-s) Set configuration password
-q) Quit config
-
-输入 n 新建配置。
-可以随便输入，
-然后会出现挂载的服务类型，如下：
-
-&#96;&#96;&#96;shell
-Option Storage.
-Type of storage to configure.
-Enter a string value. Press Enter for the default (&quot;&quot;).
-Choose a number from below, or type in your own value.
- 1 &#x2F; 1Fichier
-   \ &quot;fichier&quot;
- 2 &#x2F; Alias for an existing remote
-   \ &quot;alias&quot;
- 3 &#x2F; Amazon Drive
-   \ &quot;amazon cloud drive&quot;
- 4 &#x2F; Amazon S3 Compliant Storage Providers including AWS, Alibaba, Ceph, Digital Ocean, Dreamhost, IBM COS, Minio, SeaweedFS, and Tencent COS
-   \ &quot;s3&quot;
- 5 &#x2F; Backblaze B2
-   \ &quot;b2&quot;
- 6 &#x2F; Better checksums for other remotes
-   \ &quot;hasher&quot;
- 7 &#x2F; Box
-   \ &quot;box&quot;
- 8 &#x2F; Cache a remote
-   \ &quot;cache&quot;
- 9 &#x2F; Citrix Sharefile
-   \ &quot;sharefile&quot;
-10 &#x2F; Compress a remote
-   \ &quot;compress&quot;
-11 &#x2F; Dropbox
-   \ &quot;dropbox&quot;
-12 &#x2F; Encrypt&#x2F;Decrypt a remote
-   \ &quot;crypt&quot;
-13 &#x2F; Enterprise File Fabric
-   \ &quot;filefabric&quot;
-14 &#x2F; FTP Connection
-   \ &quot;ftp&quot;
-15 &#x2F; Google Cloud Storage (this is not Google Drive)
-   \ &quot;google cloud storage&quot;
-16 &#x2F; Google Drive
-   \ &quot;drive&quot;
-17 &#x2F; Google Photos
-   \ &quot;google photos&quot;
-18 &#x2F; Hadoop distributed file system
-   \ &quot;hdfs&quot;
-19 &#x2F; Hubic
-   \ &quot;hubic&quot;
-20 &#x2F; In memory object storage system.
-   \ &quot;memory&quot;
-21 &#x2F; Jottacloud
-   \ &quot;jottacloud&quot;
-22 &#x2F; Koofr
-   \ &quot;koofr&quot;
-23 &#x2F; Local Disk
-   \ &quot;local&quot;
-24 &#x2F; Mail.ru Cloud
-   \ &quot;mailru&quot;
-25 &#x2F; Mega
-   \ &quot;mega&quot;
-26 &#x2F; Microsoft Azure Blob Storage
-   \ &quot;azureblob&quot;
-27 &#x2F; Microsoft OneDrive
-   \ &quot;onedrive&quot;
-28 &#x2F; OpenDrive
-   \ &quot;opendrive&quot;
-29 &#x2F; OpenStack Swift (Rackspace Cloud Files, Memset Memstore, OVH)
-   \ &quot;swift&quot;
-30 &#x2F; Pcloud
-   \ &quot;pcloud&quot;
-31 &#x2F; Put.io
-   \ &quot;putio&quot;
-32 &#x2F; QingCloud Object Storage
-   \ &quot;qingstor&quot;
-33 &#x2F; SSH&#x2F;SFTP Connection
-   \ &quot;sftp&quot;
-34 &#x2F; Sia Decentralized Cloud
-   \ &quot;sia&quot;
-35 &#x2F; Sugarsync
-   \ &quot;sugarsync&quot;
-36 &#x2F; Tardigrade Decentralized Cloud Storage
-   \ &quot;tardigrade&quot;
-37 &#x2F; Transparently chunk&#x2F;split large files
-   \ &quot;chunker&quot;
-38 &#x2F; Union merges the contents of several upstream fs
-   \ &quot;union&quot;
-39 &#x2F; Uptobox
-   \ &quot;uptobox&quot;
-40 &#x2F; Webdav
-   \ &quot;webdav&quot;
-41 &#x2F; Yandex Disk
-   \ &quot;yandex&quot;
-42 &#x2F; Zoho
-   \ &quot;zoho&quot;
-43 &#x2F; http Connection
-   \ &quot;http&quot;
-44 &#x2F; premiumize.me
-   \ &quot;premiumizeme&quot;
-45 &#x2F; seafile
-   \ &quot;seafile&quot;
-
-直接输入序号，比如我挂载的是 OneDrive 就可以输入 27 ，
-可以直接回车默认，
-&#96;&#96;&#96;client_secret&#96;&#96;&#96; 也可以直接回车默认，
-
-然后会出现 OneDrive 区域选择，如下：
-
-&#96;&#96;&#96;shell
-Option region.
-Choose national cloud region for OneDrive.
-Enter a string value. Press Enter for the default (&quot;global&quot;).
-Choose a number from below, or type in your own value.
- 1 &#x2F; Microsoft Cloud Global
-   \ &quot;global&quot;
- 2 &#x2F; Microsoft Cloud for US Government
-   \ &quot;us&quot;
- 3 &#x2F; Microsoft Cloud Germany
-   \ &quot;de&quot;
- 4 &#x2F; Azure and Office 365 operated by 21Vianet in China
-   \ &quot;cn&quot;
-
-可以直接输入1选择全球，
-然后是选择是否进行高级配置，如下：
-Edit advanced config?
-y) Yes
-n) No (default)
-
-可以输入 n ，
-接着是自动配置选择，如下：
-Use auto config?
- * Say Y if not sure
- * Say N if you are working on a remote or headless machine
-
-y) Yes (default)
-n) No
-
-可以输入 n 
-这里需要获取授权码：
-For this to work, you will need rclone available on a machine that has
-a web browser available.
-For more help and alternate methods see: https://rclone.org/remote_setup/
-Execute the following on the machine with the web browser (same rclone
-version recommended):
-	rclone authorize "onedrive"
-Then paste the result.
-Enter a string value. Press Enter for the default ("").
-
-授权码需要在本地电脑上获取，访问 https://rclone.org/downloads/ 根据你的电脑系统版本下载对应的 Rclone。
-下载完成后解压，进入存放 Rclone 的目录，以 Mac 为例，打开 终端 ，我的 Rclone 放在 ~/Documents/Works/rclone-v1.57.0-osx-amd64 ，我可以输入：
-cd ~/Documents/Works/rclone-v1.57.0-osx-amd64
-在存放 Rclone 的目录可以看到 rclone 的可执行程序，输入：
-./rclone authorize "onedrive"
-
-浏览器应该会自动打开，如果浏览器没有打开可以根据提示复制地址访问。如果浏览器登录了 OneDrive 的话会直接显示授权确认信息，如果没有登录的话会弹出登录页面，登录 OneDrive 后也会显示授权确认信息，如下：
-
-选择 接受 后在本地命令行会显示一串 JSON 格式的授权信息，复制授权信息包括首尾的 {} ，到 Linux 终端粘贴。
-然后是选择 OneDrive 的类型，如下：
-Choose a number from below, or type in an existing value
- 1 / OneDrive Personal or Business
-   \ "onedrive"
- 2 / Root Sharepoint site
-   \ "sharepoint"
- 3 / Sharepoint site name or URL (e.g. mysite or https://contoso.sharepoint.com/sites/mysite)
-   \ "url"
- 4 / Search for a Sharepoint site
-   \ "search"
- 5 / Type in driveID (advanced)
-   \ "driveid"
- 6 / Type in SiteID (advanced)
-   \ "siteid"
- 7 / Sharepoint server-relative path (advanced, e.g. /teams/hr)
-   \ "path"
-可以输入 1 ，
-然后会显示找到的 OneDrive 账户，如下：
-Found 1 drives, please select the one you want to use:
-0: OneDrive (business) id=b!b_xnJJqyBMSVPjgvhvbP8XmJ_M_dMjhzrbhnaWknnbKqNBm8MTqM3kvEtW67P
-根据提示输入序号，
-这里会根据你输入的序号查找账户，如下：
-Found drive 'root' of type 'business', URL: https://xxx-my.sharepoint.com/personal/changbin_xxx_onmicrosoft_com/Documents
-Is that okay?
-y) Yes (default)
-n) No
-
-
-确认无误后输入 y ，
-接着会显示你选择的配置信息，确认无误后输入 y 保存配置。
-挂载输入：
-rclone mount configName:OneDriveLocation dir --copy-links --no-gzip-encoding --no-check-certificate --allow-other --allow-non-empty --umask 000
-
-其中的 configName 就是配置名称，OneDriveLocation 就是要挂载的 OneDrive 目录，dir 就是要挂载到的本地目录。
-例如我要把一个名为 OneDrive 的配置挂载到本地的 &#x2F;OneDrive 目录，我可以这样写：
-rclone mount OneDrive:/ /OneDrive --copy-links --no-gzip-encoding --no-check-certificate --allow-other --allow-non-empty --umask 000
-
-我这里挂载的是整个 OneDrive 网盘，所以我写的是 OneDrive 的根目录 &#x2F; 。
-挂载完成后不会显示任何内容，可以再开一个终端，输入 df -h 查看磁盘空间，如下：
-Filesystem         Size  Used Avail Use% Mounted on
-devtmpfs           1.5G     0  1.5G   0% /dev
-tmpfs              1.5G     0  1.5G   0% /dev/shm
-tmpfs              1.5G  153M  1.4G  11% /run
-tmpfs              1.5G     0  1.5G   0% /sys/fs/cgroup
-/dev/vda1           57G   26G   29G  48% /
-tmpfs              301M     0  301M   0% /run/user/0
-OneDrive  5.0T  1.1T  4.0T  21% /OneDrive
-
-挂载完成后进入挂载的目录就可以看到 OneDrive 的文件了，上传文件可以直接拷贝到挂载目录，下载也是直接拷贝到本地目录。
-挂载出错如果在挂载的时候出现了类似下面的提示：
-Fatal error: failed to mount FUSE fs: fusermount: exec: "fusermount": executable file not found in $PATH
-
-需要安装 fuse。
-
-CentOS&#x2F;Fedora 安装 fuse：
-
-yum install -y fuse
-
-Ubuntu&#x2F;Debian 安装 fuse：
-
-apt install -y fuse
-开机自动挂载下载并编辑自启脚本wget -N git.io/rcloned &amp;&amp; nano rcloned
-修改内容：NAME="Onedrive" #Rclone配置时填写的name
-REMOTE=''  #远程文件夹，网盘里的挂载的一个文件夹，留空为整个网盘
-LOCAL='/Onedrive'  #挂载地址，VPS本地挂载目录
-
-设置开机自启mv rcloned &#x2F;etc&#x2F;init.d&#x2F;rcloned
-chmod +x &#x2F;etc&#x2F;init.d&#x2F;rcloned
-update-rc.d -f rcloned defaults # Debian&#x2F;Ubuntu
-chkconfig rcloned on # CentOS
-bash &#x2F;etc&#x2F;init.d&#x2F;rcloned start
-看到 [信息] rclone 启动成功 ! 即可。
-管理开始挂载 bash /etc/init.d/rcloned start
-停止挂载 bash /etc/init.d/rcloned stop
-重新挂载 bash /etc/init.d/rcloned restart
-查看日志 tail -f /$HOME/.rclone/rcloned.log
-卸载自启挂载bash /etc/init.d/rcloned stop
-update-rc.d -f rcloned remove # Debian/Ubuntu
-chkconfig rcloned off # CentOS
-rm -f /etc/init.d/rcloned
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-      <tags>
-        <tag>Linux</tag>
-        <tag>OneDrive</tag>
-        <tag>Rclone</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>AWS服务器开启root用户登陆</title>
-    <url>/maxzhang_books//pages/031e3c/</url>
-    <content><![CDATA[用过AWS服务器的应该都知道
-AWS的Linux服务器都是默认禁止root用户直接登陆的
-都需要使用ec2-user或者admin用户登陆
-然后使用sudo su命令获得root权限
-
-
-这里介绍一下如何打开root登陆权限
-本次不讲解如何更改root密码  仅使用root账户依赖密钥文件登陆
-改前一般情况下如果不更改的话  使用root用户登陆会得到以下提示
-Please login as the user “admin” rather than the user “root”.
-
-更改登陆方式编辑SSH文件 /etc/ssh/sshd_config
-
-找到PasswordAuthentication
- 将后面的no改为yes
-
-找到PermitRootLogin
- 将后面的no改为yes
-
-最后将UsePAM 后面的yes改为no
-
-
-编辑authorized_keys文件输入命令：
-vim /root/.ssh/authorized_keys
-将ssh-rsa 前面的文字全部删除，确保ssh-rsa没有任何文字，包括空格
-
-重启ssh服务service sshd restart
-
-结束重新登录ssh即可
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-        <category>知识碎片</category>
-        <category>Linux</category>
-      </categories>
-      <tags>
-        <tag>Linux</tag>
-        <tag>ec2</tag>
-        <tag>AWS</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>AdGuard Home 优化配置详解</title>
-    <url>/maxzhang_books//pages/4ddd25/</url>
-    <content><![CDATA[前言这篇教程来详细讲解如何正确的设置 Ad Guard Home
-来更有效的防止 DNS 污染以及去广告
-与其它 Ad Guard Home 教程的只讲方法、不讲逻辑的胡乱设置不同
-认真看完这篇教程你会收获大量的知识和启发。
-
-
-设置常规设置文字介绍已经很好理解了，按需设置即可
-重点是以下几个
-如果你尚处于单身状态，那么就不要开启，否则会影响生理卫生知识的学习
-
-使用 AdGuard【家长控制】服务：如果家中有尚未成年的孩子，建议开启，屏蔽成人内容。
-强制安全搜索：在 Bing、Google、Yandex、YouTube 等网站上强制使用安全搜索，屏蔽 NSFW 内容。
-
-
-DNS 设置
-上游 DNS 服务器AdGuard文档 中给出了一些知名的 DNS 服务器供选择。
-根据所在网络环境的不同推荐以下两组支持 ECS 功能的 DNS 服务器
-如果有科学魔法爱国上网需求，你应该部署两个 AdGuard Home ，通过 DNS 分流才能达到较为理想的防污染和去广告效果。
-
-中国大陆网络环境推荐选择腾讯 (DNSPod) 和阿里云的公共 DNS，使用它们你会惊奇的发现偶尔某些不存在的网站都是能正常解析的，只不过解析的结果并不是离你的代理服务器最近的 IP ，所以效果并不理想，而且非常不稳定。
-
-
-中国大陆不推荐使用任何海外的 DNS ，因为延迟很高且都受到了不同程度的干扰，可用性不高，强行设置只会得到减速效果或者报错。
-
-tls://dns.pub
-https://dns.pub/dns-query
-tls://dns.alidns.com
-https://dns.alidns.com/dns-query
-
-
-国际网络环境，比如海外的 VPS 或者给科学魔法爱国上网软件做 DNS ，则推荐使用 Google 和 Quad9 的公共 DNS。给科学魔法爱国上网软件使用的前提是它们必须在魔法名单中。
-
-tls://dns.google
-https://dns.google/dns-query
-tls://dns11.quad9.net
-https://dns11.quad9.net/dns-query
-
-上游 DNS 服务器输入框下面有几个单选项，字面理解应该是解析策略、模式之类的选项，官方暂时没有给出详细介绍，所以博主根据字面含义和自身实际体验总结如下：
-
-负载均衡：使用加权随机算法来选择最快的服务器。用到了算法，这就很玄学了。实际其实就是随机选择一个上游 DNS 服务器中的一个进行解析请求，哪个延迟低就更偏向于用哪一个。
-并行请求：同时请求所有上游 DNS 服务器，取最快给出的响应结果，所以解析速度很快。在上游 DNS 服务器设置合理的情况下属于万金油方案，解析速度和访问速度都很快。所以也非常适合上游 DNS 服务器连接延迟大和不稳定的情况，就比如科学魔法爱国上网使用场景。
-最快的 IP 地址：同时请求所有上游 DNS 服务器，在所有响应结果中选出延迟最低且可用的 IP。因为要等待所有上游 DNS 服务器响应结果，而且还要测试 IP 延迟及可用性，所以解析速度会很慢。只适合上游 DNS 服务器延迟特别低且网络非常稳定的场景，否则实际使用中可能会遇到首次打开网页非常慢，甚至可能打不开，要多刷新几次。再者低延迟 IP 不一定速度就快，还要看实际负载情况，所以这个方案的实际可用性是最差的。
-
-Bootstrap DNS 服务器Bootstrap DNS 服务器（引导 DNS 服务器）的作用只是解析上游 DoT&#x2F;DoH 技术 DNS 服务器的域名，所以这里需要填写使用 UDP 协议的传统 DNS 服务器 IP 地址。
-
-同样的这里根据网络环境的不同推荐两组：
-
-中国大陆
-
-119.29.29.29
-119.28.28.28
-223.5.5.5
-223.6.6.6
-
-
-国际
-
-8.8.8.8
-8.8.4.4
-9.9.9.11
-149.112.112.11
-
-设置完点击测试上游服务器，没有问题点保存即可。
-
-这里也可以留空，使用后面将要提到的 DNS 重写功能把 DoT&#x2F;DoH DNS 服务器的域名直接指向它的 IP 是一种更优雅的使用方式。
-
-DNS 服务设定
-速度限制：0
-使用 EDNS ：前面提及的上游 DNS 服务器都是支持 EDNS (ECS) 的，它有助于获取到更合适的 CDN 节点，建议勾选。
-使用 DNSSEC : 用于效验 DNS 记录的签名，防止 DNS 缓存被投毒，建议勾选。勾选后会在日志页面请求列显示小绿锁图标。
-禁用 IPv6 ：丢弃 IPv6 的 DNS 查询。在本地网络和网站都支持 IPv6 会优先使用 IPv6 去访问网站，但目前 IPv6 的建设还处于初级阶段，大多数地区的 IPv6 网络体验都一般。还有一些代理软件对 IPv6 支持不佳，开启后可能会影响国际互联网的访问。如果对此没有特殊需求，那么直勾选即可，这样既不影响 BT 软件连接 IPv6 网络，又可以优先使用 IPv4 来上网。如果只有 IPv4 ，那么是否勾选没有区别。
-
-
-DNS 缓存配置先简单科普一下 TTL ，它是英语 Time To Live 的简称，中文翻译为 “存活时间”。放在 DNS 解析中意为一条域名解析记录在 DNS 服务器中的存留时间，单位是秒。
-正常情况下 TTL 默认 0 即可，即从上游 DNS 服务器获取 TTL 值。如果你所部署的网络环境到上游 DNS 服务器的延迟比较高，那么可以适当增加 TTL 值，让缓存更持久，短时间内请求同样域名的解析会直接从缓存中读取，实现秒解析。不过 TTL 值不宜过大，不然会导致记录不能及时更新，结果是网站无法正常打开。据博主观察目前多数域名的 TTL 值普遍在 300 以内，所以给出以下设置参考值：
-
-覆盖最小 TTL 值：600
-覆盖最大 TTL 值：3600
-
-加密设置设置管理页面使用 HTTPS 加密以及 AdGuard Home 自身的 DoH&#x2F;DoT 功能，如果不对外开放服务，只是在本地局域网使用是用不到的
-对外开放 DNS 服务在中国大陆可能会有 “法律” 风险，而部署在国外网络速度缓慢，所以对于普通用户而言加密设置就成了摆设。
-
-客户端设置在这里可以单独设置每个设备单独使用的上游 DNS 及过滤规则，需要将设备 DNS 设置为 AdGuard Home 服务器的在 IP ，或者使用下面将要提到的 DHCP 设置。每个人的需求不一样，所以这个部分就不详细说明了。
-
-DHCP 设置使用 AdGuard Home 作为 DHCP 服务器去代替路由器上的 DHCP 服务器，这个功能的主要作用是自动分配 AdGuard Home 的 DNS 给到设备，然后配合客户端设置去做精细化 DNS 和过滤规则设置。除非是你的路由设备的 DHCP 功能缺斤少两，否则一般是用不到的。目前这个功能处于实验阶段，稳定性还有待考证。有兴趣的小伙伴可以自己去深入研究，这里不做过多赘述。
-
-过滤器DNS 封锁清单这里是人民群众喜闻乐见的去广告环节。
-
-使用官方默认的 AdGuard DNS filter 规则的效果对于中国大陆的网络而言属于聊胜于无，所以需要添加一些其它的规则
-然而规则并不是越多越好，多了会影解析速度，真正需要的是高质量。博主个人比较推荐 anti-AD 和 halflife 这两个规则。
-规则列表
-
-
-名称
-简介
-地址
-
-
-
-AdGuard DNS Filter
-官方维护的广告规则，涵盖多种过滤规则
-https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt
-
-
-AdAway
-AdAway 官方的去广告 Host 规则
-https://adaway.org/hosts.txt
-
-
-ADgk
-适用于 AdGuard for Android 的去广告规则，去视频 APP 广告、开屏广告
-https://banbendalao.coding.net/p/adgk/d/ADgk/git/raw/master/ADgk.txt
-
-
-anti-AD
-命中率高、兼容性强
-https://anti-ad.net/easylist.txt
-
-
-halflife
-涵盖了 EasyList China、EasyList Lite、CJX ‘s Annoyance、乘风视频过滤规则，以及补充的其它规则
-https://cdn.jsdelivr.net/gh/o0HalfLife0o/list@master/ad.txt
-
-
-EasyList
-Adblock Plus 官方维护的广告规则
-https://easylist-downloads.adblockplus.org/easylist.txt
-
-
-EasyList China
-面向中文用户的 EasyList 去广告规则
-https://easylist-downloads.adblockplus.org/easylistchina.txt
-
-
-EasyPrivacy
-反隐私跟踪、挖矿规则
-https://easylist-downloads.adblockplus.org/easyprivacy.txt
-
-
-Xinggsf 乘风通用
-国内网站广告过滤规则
-https://gitee.com/xinggsf/Adblock-Rule/raw/master/rule.txt
-
-
-Xinggsf 乘风视频
-视频网站广告过滤规则
-https://gitee.com/xinggsf/Adblock-Rule/raw/master/mv.txt
-
-
-MalwareDomainList
-恶意软件过滤规则
-https://www.malwaredomainlist.com/hostslist/hosts.txt
-
-
-Adblock Warning Removal List
-去除禁止广告拦截提示规则
-https://easylist-downloads.adblockplus.org/antiadblockfilters.txt
-
-
-Fanboy’s Annoyances List
-去除页面弹窗广告规则
-https://easylist-downloads.adblockplus.org/fanboy-annoyance.txt
-
-
-DNS 允许清单在这里你可以设置排除封锁清单中的被屏蔽的域名
-比如做淘宝客、广告联盟之类的人群可能会用得到，毕竟封锁清单基本涵盖了他们的业务范围。
-
-DNS 重写在这里你可以方便的把一个域名指向一个 IP ，简单来说这个功能相当于 hosts 。
-最典型的一个使用场景是把 DoH&#x2F;DoT DNS 服务器的域名直接指向它们的 IP ，这样就不再需要进行我查我自己这样浪费时间的迷惑操作了，可进一步加快解析的速度。一般来说 DoT&#x2F;DoH DNS 服务器的 IP 是固定的，而且 IP 地址和它们自家的传统 DNS 服务器的 IP 是一致的。
-
-已阻止服务在这里你可以一键禁止访问一些热门网站和服务，比如 Facebook 、Twitter 。
-
-自定义过滤规则在这里你可以自定义符合 adblock 语法或 Hosts 语法的规则，以及检查过滤域名是否被过滤。具体如何使用可以参考页面上的示例和官方文档。
-
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-      <tags>
-        <tag>AdGuard</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>自己的小程序如何跳转到各大电商小程序进行CPS赚钱</title>
-    <url>/maxzhang_books//pages/db37b8/</url>
-    <content><![CDATA[小程序系统广告门槛高，流量主费用低，个人开发者难以变现。
-电商CPS也是一种不错的变现方式，在自己的小程序内添加购物优惠导航入口。
-自己小程序的用户通过导航跳转到电商平台，进行购物，购物完成结算后，作为开发者可以得到一笔相对可观的推广费。
-开发购物导航的难点有两个，首先是如何获取优惠数据的来源，其次是如何从自己的小程序跳转到电商小程序
-
-
-优惠数据来源百度是个好东西，想对接哪个平台，直接搜索平台名称+联盟,找到官方联盟广告网站,看是否有对外开放的api使用。
-有api的话是否需要申请调用权限等。照着步骤来，开通后直接从后端API拉取优惠信息。
-跳转实现先看下微信官方文档上的跳转到第三方小程序的demo。
-需要知道小程序的ID和 跳转页面路径 两个参数。
-下面以 瑞幸coffee 拉新活动为例
-wx.navigateToMiniProgram(&#123;
-  appId: '',
-  path: 'page/index/index?id=123'
-&#125;)
-
-获取小程序 ID打开瑞幸小程序活动页面，点击分享后下面的上拉框，点击下拉框上显示的 luckincoffee瑞幸咖啡标题进入 小程序的说明页面。
-再点击该页面的更多资料，就可以看到瑞幸coffee小程序的 APPID是wx21c7506e98a2fe75
-获取小程序推广页面路径登录到自己小程序的管理后台，使用工具&#x3D;&gt;生成小程序码，输入刚才的瑞幸小程序的APPID 搜索，点击下一步后， 在小程序页面路径输入框下面，点击获取更多页面路径，输入微信号后开启。
-
-拿起你的手机再次访问瑞幸小程序活动页面
-分享下拉框那里就会出现一个复制操作入口
-点击复制即可复制path到自己的黏贴版。
-
-获取到的path为pages/share/inviter/inviter.html?locationType=1&amp;activityNo=NR201810220001&amp;shareType=3&amp;target=tWnRMv8KeLKKomg068wmJA%3D%3D
-然后不要忘记真正代码里的path要去掉.html真正可以跳转的path为pages/share/inviter/inviter?locationType=1&amp;activityNo=NR201810220001&amp;shareType=3&amp;target=tWnRMv8KeLKKomg068wmJA%3D%3D
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-      <tags>
-        <tag>小程序</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>解决Django报错:SQLITE 383版本异常</title>
-    <url>/maxzhang_books//pages/a6f149/</url>
-    <content><![CDATA[django在linux服务器执行python3 manage.py migrate，会产生了如下的错误输出：
-django.core.exceptions.ImproperlyConfigured: SQLite 3.8.3 or later is required (found 3.7.17).
-django发现Python使用的sqlite版本过低，不满足要求。因此，我尝试升级自带的sqlite。使用sqlite3 –version查看了CentOS的Sqlite为3.7
-网上有很多的教程都是要更新sqlite的
-感觉都好繁琐 我偏偏不想更新
-因为我根本用不到sqlite啊
-
-
-
-这里介绍一个最简单的方法：
-django安装在哪些路径下，在我的系统上，需要找到&#x2F;…&#x2F;lib&#x2F;python3.6&#x2F;site-packages&#x2F;django&#x2F;db&#x2F;backends&#x2F;sqlite3&#x2F;base.py这个脚本，django判断当前使用的sqlite版本的代码就在这里，找到以下代码块
-直接修改版本号
-def check_sqlite_version():
-
-    # if Database.sqlite_version_info &lt; (3, 8, 3):
-
-    if Database.sqlite_version_info &lt; (3, 6, 3):
-
-        raise ImproperlyConfigured('SQLite 3.8.3 or later is required(found %s).' % Database.sqlite_version)
-
-check_sqlite_version()
-
-
-再次尝试django-admin startproject webApps便会执行成功。
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>提前体验jetbrains最新UI</title>
-    <url>/maxzhang_books//pages/6dbbae/</url>
-    <content><![CDATA[JetBrains 宣布为其 IDE 系列产品更新默认 UI，目前已开放申请试用
-
-申请地址：https://www.jetbrains.com/lp/intellij-new-ui-preview/。
-如果你不想申请又想体验最新UI
-那么可以参考以下方法
-
-打开IDE
-按两下shift键呼出搜索框
-输入registry
-回车进入相关配置页面，找到以下选项并打钩
-点击close后重启IDE即可体验最新UI了
-
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-      <tags>
-        <tag>jetbrains</tag>
-        <tag>UI</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>css+div 实现自适应瀑布流</title>
-    <url>/maxzhang_books//pages/b33e64/</url>
-    <content><![CDATA[演示：
-
-&lt;style>
-    .item &#123;
-        column-gap: 22px;/*每列间隔*/
-        max-width: 1500px;/*最大宽度*/
-        column-count: 4;/*默认四列*/
-        margin: auto;/*宽屏时居中*/
-    &#125;
-    /*适应屏幕宽度*/
-    @media only screen and (max-width: 1904px) &#123;.item &#123;column-count: 4;&#125;&#125;/*其实这一行可以不写。。。因为默认就是4列*/
-    @media only screen and (max-width: 1264px) &#123;.item &#123;column-count: 3;&#125;&#125;
-    @media only screen and (max-width: 960px) &#123;.item &#123;column-count: 2;&#125;&#125;
-    @media only screen and (max-width: 600px) &#123;.item &#123;column-count: 1;column-gap: 0;&#125;&#125;
- 
-    .item>.item__content &#123;
-        text-align: center;
-        overflow: auto;
-        /*overflow-x可以随意，但是y一定要auto，否则div会被截断*/
-        /*如果特殊需要，可以在里面嵌套一层div限制高度，外层不要动*/
-    &#125;
-&lt;/style>
-&lt;div class="item">
-    &lt;div class="item__content">1&lt;/div>
-    &lt;div class="item__content">2&lt;/div>
-    &lt;div class="item__content">3&lt;/div>
-    &lt;!--省略若干行->
-&lt;/div>
-&lt;script type="text/javascript">
-    // 修改随机颜色为了看起来更清楚，
-    // 修改随机高度为了占位
-    [...document.querySelectorAll(".item__content")].map(a=>&#123;
-        a.style.background = "#" + Math.random().toString(16).slice(2, 8)
-        //随机颜色
-        a.style.height = Math.floor(50 + Math.random() * 500) + "px"
-        //随机高度
-    &#125;);
-&lt;/script>
-
-
-
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-  </entry>
-  <entry>
-    <title>使用Charles抓包工具通关最近很火的小游戏羊了个羊</title>
-    <url>/maxzhang_books//pages/ba5f37/</url>
-    <content><![CDATA[最近微信小程序有款小游戏突然火了起来
-试玩了一下、好难啊
-
-抓包看一波
-手机端可以看到游戏开始有两个请求出去了
-
-查看请求response数据得知这是两个地图信息
-那我们就重写第二关的数据为第一关
-这里使用简单方法 重写请求中的map_id参数
-打开Charles
-这里使用Charles是因为楼主太穷没钱买🎾
-
-
-配置proxy信息
-
-手机端与PC处于同一局域网内
-把配置的信息作为全局proxy设置到手机
-过程:略
-开启抓包
-一切正常，证书无误
-添加重写项目点击菜单栏tools中rewrite
-勾选 Enable Rewrite
-点击左侧add添加重写项
-点击右侧上方add添加重写目标
-点击右侧下方add添加重写规则
-一路ok完成配置
-手机端重新进入游戏开始奔放
-最终装X结果
-
-本文完]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-      <tags>
-        <tag>抓包</tag>
-        <tag>charles</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>幻兽帕鲁服务器配置说明及问题</title>
-    <url>/maxzhang_books//pages/4d5cf7/</url>
-    <content><![CDATA[爆内存目前看来可以通过把Linux的Swap(Windows上应该叫虚拟内存，但是两者本质不一样)设置更大来解决，我设置了32G的swap，目前一整天没有爆。或者使用Linux脚本，让服务器一天重启一次即可。这个服务器爆内存的本质是内存清理没有做好，而不是真的需要这么多内存。
-服务器指令Palworld给服务器管理员设置了一系列指令，可以在这个网站查找到
-幻兽帕鲁服务器指令
-在这之前，需要对玩家的管理员资格进行认证 原版教程在这里
-服务器认证教程
-开服之前可以在服务器根目录 DefaultPalWorldSettings.ini 这个文件里，通过修改AdminPassword=“”这个参数来设定服务器密码
-开服之后，可以通过修改Pal/Saved/Config/LinuxServer/PalWorldSettings.ini来修改服务器配置
-将DefaultPalWorldSettings.ini 里的参数粘贴进去即可
-之后再服务器聊天框里输入&#x2F;AdminPassword 你的密码 来认证为管理员管理员可以用的指令大致如下
-
-
-
-Command 命令
-Description 描述
-
-
-
-&#x2F;Shutdown {Seconds} {MessageText}
-Gracefully shuts down server with an optional timer and&#x2F;or message to notify players in your server.使用可选的计时器和&#x2F;或消息正常关闭服务器，以通知服务器中的玩家。
-
-
-&#x2F;DoExit
-Forcefully shuts down the server immediately. It is not recommended to use this option unless you’ve got a technical problem or are okay with potentially losing data.立即强制关闭服务器。不建议使用此选项，除非您遇到技术问题或可以接受可能丢失数据的情况。
-
-
-&#x2F;Broadcast {MessageText}
-Broadcasts a message to all players in the server.向服务器中的所有玩家广播消息。
-
-
-&#x2F;KickPlayer {PlayerUID or SteamID}
-Kicks player from the server. Useful for getting a player’s attention with moderation.将玩家踢出服务器。有助于适度地吸引玩家的注意力。
-
-
-&#x2F;BanPlayer {PlayerUID or SteamID}
-Bans player from the server. The Player will not be able to rejoin the server until they are unbanned.禁止玩家进入服务器。玩家在解禁之前将无法重新加入服务器。
-
-
-&#x2F;TeleportToPlayer {PlayerUID or SteamID}
-INGAME ONLY Immediately teleport to the target player仅限游戏内 立即传送到目标玩家
-
-
-&#x2F;TeleportToMe {PlayerUID or SteamID}
-INGAME ONLY Immediately teleports target player to you.仅限游戏内 立即将目标玩家传送到您身边。
-
-
-&#x2F;ShowPlayers
-Shows information on all connected players显示所有已连接玩家的信息
-
-
-&#x2F;Info
-Shows server information 显示服务器信息
-
-
-&#x2F;Save
-Save the world data to disk. Useful to ensure your Pal, player, and other data is saved before stopping the server or performing a risky gameplay option.将世界数据保存到磁盘。有助于确保您的好友、玩家和其他数据在停止服务器或执行有风险的游戏选项之前得到保存。
-
-
-在服务器的设置文件里，还有其他的设置可以调整。注意，行内不能换行
-设置项中文释义Difficulty难度DayTimeSpeedRate白天时间速率NightTimeSpeedRate夜间时间速率ExpRate经验值率PalCaptureRatePal捕获率PalSpawnNumRatePal出现率PalDamageRateAttackPal攻击伤害倍率PalDamageRateDefense对Pal的防御伤害倍率PlayerDamageRateAttack玩家攻击伤害倍率PlayerDamageRateDefense对玩家的防御伤害倍率PlayerStomachDecreaceRate玩家饥饿消耗率PlayerStaminaDecreaceRate玩家耐力消耗率PlayerAutoHPRegeneRate玩家自动HP恢复率PlayerAutoHpRegeneRateInSleep玩家睡眠HP恢复率PalStomachDecreaceRatePal饥饿消耗率PalStaminaDecreaceRatePal耐力消耗率PalAutoHPRegeneRatePal自动HP恢复率PalAutoHpRegeneRateInSleepPal睡眠HP恢复率(Palbox中)BuildObjectDamageRate建筑物伤害倍率BuildObjectDeteriorationDamageRate建筑物损耗率CollectionDropRate采集物品掉落倍率CollectionObjectHpRate可采集对象HP倍率CollectionObjectRespawnSpeedRate可采集对象重生间隔EnemyDropItemRate敌人掉落物品倍率DeathPenalty死亡惩罚(无：无丢失，物品：不带装备的丢失物品，物品和装备：丢失物品和装备，全部：丢失所有物品、装备、伙伴(库存中))None : No lost, Item : Lost item without equipment, ItemAndEquipment : Lost item and equipment, All : Lost All item, equipment, pal(in inventory)GuildPlayerMaxNum公会最大玩家数PalEggDefaultHatchingTimePal蛋孵化时间(小时)ServerPlayerMaxNum服务器最大玩家数ServerName服务器名称ServerDescription服务器描述AdminPassword管理员密码ServerPassword设置服务器密码PublicPort公共端口号PublicIP公共IPRCONEnabled启用RCONRCONPortRCON端口号
-
-给开服的坛友推荐用RCON管理后端
-效果如此，类似于在游戏里输入管理员密码之后控制服务器可以关闭服务器，T人之类的。
-我用的是之前MC开服时候用的RCON控制台。你们也可以换自己的，地址如下
-https://github.com/zkhssb/NectarRCON
-
-关于存档删除如上，存档损坏之后需要修复
-如果有对应玩家PID，可以进入PalServer\Pal\Saved\SaveGames\0\&lt;HEX&gt;\Players\文件夹，删除对应的文件 
-PID&#x3D;10进制FileName&#x3D;16进制
-
-
-如果没有的话，询问一下玩家最后登录的时间，通过最后存档时间来查询存档。
-查到之后删除玩家对应存档 即可新建存档玩家PID获取
-在RCON后台输入ShowPlayers
-可以查看当前在线玩家Name，PID，SteamID
-
-]]></content>
-      <categories>
-        <category>学习笔记</category>
-      </categories>
-      <tags>
-        <tag>幻兽帕鲁</tag>
-        <tag>palworld</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>BigDecimal格式化</title>
     <url>/maxzhang_books//pages/0e6a63/</url>
     <content><![CDATA[ToStringBigDecimal有三种ToString方式
@@ -4588,6 +4588,28 @@ git config --global user.email "xxxx@qq.com"
       </tags>
   </entry>
   <entry>
+    <title>软连接与硬连接</title>
+    <url>/maxzhang_books//pages/b9f9f8/</url>
+    <content><![CDATA[概念Linux 链接分两种，一种被称为硬链接（Hard Link），另一种被称为符号链接（Symbolic Link）。
+默认情况下，ln 命令产生硬链接。
+语法硬链接
+源文件删除不会受影响(相当于源文件的备份)
+
+ln 目标地址 本地地址
+# 创建本地地址链接到目标地址
+
+软链接
+源文件删除会受影响(相当于源文件的投影)
+
+ln -s 目标地址 本地地址
+# 创建本地地址链接到目标地址
+]]></content>
+      <categories>
+        <category>知识碎片</category>
+        <category>Linux</category>
+      </categories>
+  </entry>
+  <entry>
     <title>Linux重复执行命令</title>
     <url>/maxzhang_books//pages/419f55/</url>
     <content><![CDATA[Linux重复执行命令watchwatch -n x &lt;cmd&gt;
@@ -4620,28 +4642,6 @@ Fri Jul 21 14:20:27 CST 2017
         <tag>重复</tag>
         <tag>执行</tag>
       </tags>
-  </entry>
-  <entry>
-    <title>软连接与硬连接</title>
-    <url>/maxzhang_books//pages/b9f9f8/</url>
-    <content><![CDATA[概念Linux 链接分两种，一种被称为硬链接（Hard Link），另一种被称为符号链接（Symbolic Link）。
-默认情况下，ln 命令产生硬链接。
-语法硬链接
-源文件删除不会受影响(相当于源文件的备份)
-
-ln 目标地址 本地地址
-# 创建本地地址链接到目标地址
-
-软链接
-源文件删除会受影响(相当于源文件的投影)
-
-ln -s 目标地址 本地地址
-# 创建本地地址链接到目标地址
-]]></content>
-      <categories>
-        <category>知识碎片</category>
-        <category>Linux</category>
-      </categories>
   </entry>
   <entry>
     <title>Python依赖的安装与生成</title>
@@ -8333,674 +8333,6 @@ codesign -f -s - --timestamp=none /Applications/Macs\ Fan\ Control.app/Contents/
       </categories>
   </entry>
   <entry>
-    <title>PVE7.0-DIY</title>
-    <url>/maxzhang_books//pages/9e2c2c/</url>
-    <content><![CDATA[
-原文 https://github.com/xiangfeidexiaohuo/ProxmoxVE-7.0-DIY
-
-Proxmox VE 7.x 相关教程
-包括但不限于换源、直通、界面显示温度&#x2F;频率等。
-
-
-Proxmox VE 7.x 换源
-必须保证pve系统能联网，没联网，没法换源。
-
-
-点击展开，查看详细教程！
-
-SSH登录到pve后台，然后一条一条的执行命令1.处理掉企业源rm -rf &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;pve-install-repo.list
-
-echo &quot;#deb https:&#x2F;&#x2F;enterprise.proxmox.com&#x2F;debian&#x2F;pve Bullseye pve-enterprise&quot; &gt; &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;pve-enterprise.list
-
-
-2.开始换源wget https:&#x2F;&#x2F;mirrors.ustc.edu.cn&#x2F;proxmox&#x2F;debian&#x2F;proxmox-release-bullseye.gpg -O &#x2F;etc&#x2F;apt&#x2F;trusted.gpg.d&#x2F;proxmox-release-bullseye.gpg
-
-echo &quot;deb https:&#x2F;&#x2F;mirrors.ustc.edu.cn&#x2F;proxmox&#x2F;debian&#x2F;pve bullseye pve-no-subscription&quot; &gt; &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;pve-no-subscription.list
-echo &quot;deb https:&#x2F;&#x2F;mirrors.ustc.edu.cn&#x2F;proxmox&#x2F;debian&#x2F;ceph-pacific bullseye main&quot; &gt; &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;ceph.list
-
-sed -i.bak &quot;s#http:&#x2F;&#x2F;download.proxmox.com&#x2F;debian#https:&#x2F;&#x2F;mirrors.ustc.edu.cn&#x2F;proxmox&#x2F;debian#g&quot; &#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;CLI&#x2F;pveceph.pm
-sed -i.bak &quot;s#ftp.debian.org&#x2F;debian#mirrors.aliyun.com&#x2F;debian#g&quot; &#x2F;etc&#x2F;apt&#x2F;sources.list
-sed -i &quot;s#security.debian.org#mirrors.aliyun.com&#x2F;debian-security#g&quot; &#x2F;etc&#x2F;apt&#x2F;sources.list
-echo &quot;deb http:&#x2F;&#x2F;download.proxmox.com&#x2F;debian&#x2F;pve bullseye pve-no-subscription&quot; &gt;&gt;  &#x2F;etc&#x2F;apt&#x2F;sources.list
-
-
-3.最后更新apt update &amp;&amp; apt dist-upgrade -y
-
-
-
-
-
-
-Proxmox VE 7.x 关订阅提示
-点击展开，查看详细教程！
-
-1.WinSCP登录到PVE，编辑打开这个文件：&#x2F;usr&#x2F;share&#x2F;javascript&#x2F;proxmox-widget-toolkit&#x2F;proxmoxlib.js (防止手贱，建议备份)2.搜索 data.status.toLowerCase，找到这一段：
-3.直接删掉红框内容，变成如下图，最后保存即可。
-
-如果更新到PVE 7.1-5或者更新，发现改了上面的没效果，那么就要多改一步：
-
-继续搜索 data.status.toLowerCase，找到这一段：
-
-
-
-
-直接删掉红框内容，变成如下图，最后保存即可
-
-
-4.改完保存，重进PVE界面刷新，去更新点击刷新，就没订阅提示了。
-
-
-
-
-Proxmox VE 主界面显示CPU温度
-点击展开，查看详细教程！
-
-1.登录PVE的SSH，执行命令安装sensors：apt-get install lm-sensors
-
-2.探测下温度，执行：sensors-detect (一路yes，回车)3.获取温度信息，执行：sensors
-
-红色箭头：temp1这里是主板温度，可能某些主板还有temp2、temp3等
-
-黄色箭头：Package id 0、core0~5这里是CPU温度，有多少个核心，就显示多少
-
-
-4.WinSCP登录到PVE，修改这个文件：&#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm(我习惯于下载到本地用Notepad++修改)
-搜索：$res-&gt;{pveversion} = PVE::pvecfg::package()
-在这个定义的下方添加：$res-&gt;{thermalstate} = `sensors`;
-结果如图：
-
-修改完保存，然后塞回路径。
-5.修改这个文件：&#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js (建议备份，万一自己改炸就不好了。)(我习惯于下载到本地用Notepad++修改)
-搜索PVE Manager Version
-
-
-在这个定义的下方添加一个定义：
-
-&#123;
-      itemId: &#39;thermal&#39;,
-      colspan: 2,
-      printBar: false,
-      title: gettext(&#39;温度&#39;),
-      textField: &#39;thermalstate&#39;,
-      renderer:function(value)&#123;
-          const p0 &#x3D; value.match(&#x2F;Package id 0.*?\+([\d\.]+)Â&#x2F;)[1];
-          const b0 &#x3D; value.match(&#x2F;temp1.*?\+([\d\.]+)?&#x2F;)[1];
-          return &#96;CPU: $&#123;p0&#125; ℃ || 主板: $&#123;b0&#125; ℃ &#96;
-        &#125;
-&#125;,
-结果如图：
-
-
-上述是一种比较简单的万金油做法，有些人可能要把每个核心的温度有写出来，或者说有几个主板温度，也要一起写出来，那么就按照下列的格式：
-
-&#123;
-      itemId: &#39;thermal&#39;,
-      colspan: 2,
-      printBar: false,
-      title: gettext(&#39;温度&#39;),
-      textField: &#39;thermalstate&#39;,
-      renderer:function(value)&#123;
-          const p0 &#x3D; value.match(&#x2F;Package id 0.*?\+([\d\.]+)Â&#x2F;)[1];
-          const c0 &#x3D; value.match(&#x2F;Core 0.*?\+([\d\.]+)Â&#x2F;)[1];
-          const c1 &#x3D; value.match(&#x2F;Core 1.*?\+([\d\.]+)Â&#x2F;)[1];
-          const c2 &#x3D; value.match(&#x2F;Core 2.*?\+([\d\.]+)Â&#x2F;)[1];
-          const c3 &#x3D; value.match(&#x2F;Core 3.*?\+([\d\.]+)Â&#x2F;)[1];
-          const c4 &#x3D; value.match(&#x2F;Core 4.*?\+([\d\.]+)Â&#x2F;)[1];
-          const c5 &#x3D; value.match(&#x2F;Core 5.*?\+([\d\.]+)Â&#x2F;)[1];
-          const b0 &#x3D; value.match(&#x2F;temp1.*?\+([\d\.]+)?&#x2F;)[1];
-          const b1 &#x3D; value.match(&#x2F;temp2.*?\+([\d\.]+)?&#x2F;)[1];
-          return &#96;CPU: $&#123;p0&#125; ℃ || CPU1: $&#123;c0&#125; ℃ CPU2: $&#123;c1&#125; ℃ CPU3: $&#123;c2&#125; ℃ CPU4: $&#123;c3&#125; ℃ CPU5: $&#123;c4&#125; ℃ CPU6: $&#123;c5&#125; ℃ || 主板1: $&#123;b0&#125; ℃ 主板2: $&#123;b1&#125; ℃&#96;
-        &#125;
-&#125;,
-结果如图：
-
-
-红框内就是单独每个核心或者每个主板温度
-
-前面的CPU温度是综合温度，后面的CPU1~6是每个核心单独温度
-
-可根据实际情况增减CPU温度或者主板温度
-
-其实如果核心超过4个，不建议把每个核心温度写出来，不美观
-
-
-6.改完执行 systemctl restart pveproxy 重进PVE主页，就看到温度显示了。
-
-
-
-
-Proxmox VE 主界面显示(PCI-E盘位)硬盘温度承接上一个显示CPU温度教程。
-
-此教程主要针对PCI-E盘位硬盘(也就是M.2固态)，SATA盘位硬盘显示温度教程在下方。
-
-此教程是在上个“Proxmox VE 主界面显示CPU温度”基础上来做。
-
-
-
-点击展开，查看详细教程！
-
-* 扩展下，主界面添加M.2固态硬盘温度：1.已经完成“Proxmox VE 主界面显示CPU温度”，然后终端执行：sensors
-
-nvme-pci-0100此处就是M.2固态温度
-
-2.修改这个文件：&#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js在上个教程改CPU温度的定义里，加入下图红框内的内容：
-const nvme0 = value.match(/Composite.*?\+([\d\.]+)Â/)[1];
-|| 固态: ${nvme0} ℃ 
-
-3.改完保存执行systemctl restart pveproxy重进PVE主页。
-
-
-
-
-
-Proxmox VE 主界面显示CPU频率承接上一个显示CPU温度教程。
-
-点击展开，查看详细教程！
-
-* 扩展下，主界面添加CPU频率：1.也是修改 &#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm 和 &#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js 这2个文件
-&#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm 刚刚修改CPU温度那里添加：
-
-$res-&gt;&#123;cpusensors&#125; &#x3D; &#96;lscpu | grep MHz&#96;;
-
-
-&#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js 刚刚修改温度的下一行添加：
-
-&#123;
-         itemId: &#39;MHz&#39;,
-         colspan: 2,
-         printBar: false,
-         title: gettext(&#39;CPU频率&#39;),
-         textField: &#39;cpusensors&#39;,
-         renderer:function(value)&#123;
-		  const f0 &#x3D; value.match(&#x2F;CPU MHz.*?([\d]+)&#x2F;)[1];
-		  const f1 &#x3D; value.match(&#x2F;CPU min MHz.*?([\d]+)&#x2F;)[1];
-		  const f2 &#x3D; value.match(&#x2F;CPU max MHz.*?([\d]+)&#x2F;)[1];
-		  return &#96;实时: $&#123;f0&#125; MHz | 最小: $&#123;f1&#125; MHz | 最大: $&#123;f2&#125; MHz &#96;
-           &#125;
-&#125;,
-
-2.改完执行 systemctl restart pveproxy 重进PVE主页，效果如图：
-
-
-
-
-Proxmox VE 主界面显示(SATA盘位)硬盘温度同样承接上一个显示CPU温度教程。
-
-此教程主要针对SATA盘位硬盘。
-
-
-点击展开，查看详细教程！
-
-* 扩展下，主界面添加硬盘温度：1.登录PVE的SSH，执行命令安装hddtemp：apt-get install hddtemp
-
-
-然后执行 chmod +s /usr/sbin/hddtemp
-
-执行 hddtemp /dev/sd? 就能看到硬盘温度：
-
-
-
-2.然后修改 &#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm 和 &#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js 这2个文件
-&#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm 刚刚修改CPU温度那里添加：
-
-$res-&gt;&#123;thermal_hdd&#125; &#x3D; &#96;hddtemp &#x2F;dev&#x2F;sd?&#96;;
-
-
-&#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js 刚刚修改CPU温度的下一行添加：
-
-&#123;
-           itemId: &#39;thermal-hdd&#39;,
-           colspan: 2,
-           printBar: false,
-           title: gettext(&#39;硬盘温度&#39;),
-           textField: &#39;thermal_hdd&#39;,
-           renderer: function(value) &#123;
-               value &#x3D; value.replaceAll(&#39;Â&#39;, &#39;&#39;);
-               return value.replaceAll(&#39;\n&#39;, &#39;&lt;br&gt;&#39;);
-           &#125;
-&#125;,
-
-3.改完执行 systemctl restart pveproxy 重进PVE主页，效果如图：
-
-
-
-
-
-Proxmox VE 主界面显示温度的另一种方案: JSON格式
-因为常规的方案有些局限，但是吧，我又不想推翻整个“温度”相关的教程，所以单独说下。
-
-自己本身没插nvme固态，所以呢，我就以普通的CPU温度为例，道理是一样的。
-
-适合多个nvme固态等同参数的获取温度，如果不懂是啥，此教程就忽略。
-
-
-
-点击展开，查看详细教程！
-
-* 比如多个nvme固态显示温度，看如下图：
-可以看到两块nvme固态的温度读取值都是Composite，但是确实有2个固态，用之前常规的方案，就无法显示2个nvme固态的温度，所以需要另外的方案。
-1.常理还是必须安装sensors：apt-get install lm-sensors
-
-2.然后终端执行sensors -j
-coretemp-isa-0000 CPU传感器
-temp1_input&#x2F;temp2_input&#x2F;temp3_input等就是核心温度
-3.也是修改：&#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm 同样的位置：$res-&gt;&#123;sensinfo&#125; &#x3D; &#96;sensors -j&#96;;
-
-4.也是修改这个文件：&#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js 同样的位置：&#123;
-         itemId: &#39;sensinfo&#39;,
-         colspan: 2,
-         printBar: false,
-         title: gettext(&#39;温度&#39;),
-         textField: &#39;sensinfo&#39;,
-         renderer:function(value)&#123;
-		  value &#x3D; JSON.parse(value.replaceAll(&#39;Â&#39;, &#39;&#39;));
-		  const c0 &#x3D; value[&#39;coretemp-isa-0000&#39;][&#39;Core 0&#39;][&#39;temp2_input&#39;].toFixed(1);
-		  const c1 &#x3D; value[&#39;coretemp-isa-0000&#39;][&#39;Core 1&#39;][&#39;temp3_input&#39;].toFixed(1);
-		  const c2 &#x3D; value[&#39;coretemp-isa-0000&#39;][&#39;Core 2&#39;][&#39;temp4_input&#39;].toFixed(1);
-		  const c3 &#x3D; value[&#39;coretemp-isa-0000&#39;][&#39;Core 3&#39;][&#39;temp5_input&#39;].toFixed(1);			  
-		  return &#96;CPU温度: $&#123;c0&#125;℃ | $&#123;c1&#125;℃ | $&#123;c2&#125;℃ | $&#123;c3&#125;℃ &#96;; 
-           &#125;
-   &#125;,
-
-
-
-coretemp-isa-0000 CPU传感器
-
-Core 0 到 Core 3 就是CPU核心1~4
-
-temp2_input 到 temp5_input CPU核心1~4的温度
-
-如果有别的传感器温度，比如nvme固态，依葫芦画瓢更改内容。
-
-
-5.如果用这种方案改写了CPU温度，之前的常规CPU方案代码可以去掉，自行理解，这个教程我写的比较简单。6.改完保存执行systemctl restart pveproxy重进PVE主页。
-
-
-
-
-Proxmox VE 改显示范围如果发现改上面的温度&#x2F;CPU频率&#x2F;硬盘温度，步骤又没错，但是主界面不显示，就需要下列教程。
-
-点击展开，查看详细教程！
-
-改布局：
-还是这个文件：pvemanagerlib.js，搜索：widget.pveNodeStatus
-
-
-将 height: 300 改大为400，或者更大，然后保存。
-
-搜索：gettext(&#39;Status&#39;) + &#39;: &#39; + zpool (这一处不一定有，搜不到，就不用管了。)
-
-
-将 height: 600 改大为700，或者更大，然后保存。
-
-
-
-
-
-核显直通(intel)
-点击展开，查看详细教程！
-
-1.编辑GRUB配置文件：&#x2F;etc&#x2F;default&#x2F;grubsed -i &quot;s&#x2F;quiet&#x2F;quiet intel_iommu&#x3D;on iommu&#x3D;pt video&#x3D;efifb:off,vesafb:off&#x2F;g&quot; &#x2F;etc&#x2F;default&#x2F;grub
-
-改好结果：
-
-然后执行：
-update-grub
-
-2.添加所需的系统模块(驱动)：&#x2F;etc&#x2F;modulesecho &quot;vfio&quot; &gt;&gt; &#x2F;etc&#x2F;modules
-
-echo &quot;vfio_iommu_type1&quot; &gt;&gt; &#x2F;etc&#x2F;modules
-
-echo &quot;vfio_pci&quot; &gt;&gt; &#x2F;etc&#x2F;modules
-
-echo &quot;vfio_virqfd&quot; &gt;&gt; &#x2F;etc&#x2F;modules
-
-改好结果：
-
-
-PVE7.x 直接跳过3、4、5，直接到第6步即可；PVE6.x就一步步看。
-
-3.添加模块(驱动)黑名单：&#x2F;etc&#x2F;modprobe.d&#x2F;pve-blacklist.confecho &quot;blacklist snd_hda_intel&quot; &gt;&gt; &#x2F;etc&#x2F;modprobe.d&#x2F;pve-blacklist.conf
-
-echo &quot;blacklist snd_hda_codec_hdmi&quot; &gt;&gt; &#x2F;etc&#x2F;modprobe.d&#x2F;pve-blacklist.conf
-
-echo &quot;blacklist i915&quot; &gt;&gt; &#x2F;etc&#x2F;modprobe.d&#x2F;pve-blacklist.conf
-
-改好结果：
-
-4.查看GPU的ID：lspci -nn | grep VGA
-
-比如我的：
-00:02.0 VGA compatible controller [0300]: Intel Corporation HD Graphics [8086:1606] (rev 08)
-
-
-8086:1606 就是核显的ID
-
-00:02.0 是核显的编号
-
-
-接着执行：(ids&#x3D;xxxx:xxxx，xxxx:xxxx替换成你获取的ID)
-echo &quot;options vfio-pci ids&#x3D;8086:1606&quot; &gt;&gt; &#x2F;etc&#x2F;modprobe.d&#x2F;vfio.conf
-
-5.如果要音频直通，就搜索音频设备的IDlspci -nn | grep Audio
-比如我的：
-00:03.0 Audio device [0403]: Intel Corporation Broadwell-U Audio Controller [8086:160c] (rev 08)
-00:1b.0 Audio device [0403]: Intel Corporation Wildcat Point-LP High Definition Audio Controller [8086:9ca0] (rev 03)
-
-
-8086:160c&#x2F;8086:9ca0  就是音频设备ID (一个是板载，一个是单独的音频孔，所以是2个)
-
-00:03.0&#x2F;00:1b.0 是音频设备编号
-
-
-接着执行：(ids&#x3D;xxxx:xxxx，xxxx:xxxx替换成你获取的GPU&#x2F;音频设备ID，用英文逗号隔开)
-echo &quot;options vfio-pci ids&#x3D;8086:1606,8086:160c,8086:9ca0&quot; &gt;&gt; &#x2F;etc&#x2F;modprobe.d&#x2F;vfio.conf
-
-6.更新内核并重启：执行：
-update-initramfs -u
-
-reboot
-
-7.验证是否开启iommu：终端输入：
-dmesg | grep &#39;remapping&#39;
-
-要出现：DMAR-IR: Enabled IRQ remapping in x2apic mode
-接着用下面的命令：
-find &#x2F;sys&#x2F;kernel&#x2F;iommu_groups&#x2F; -type l  
-出现很多数据，每一行最后的xx:xx.x是设备编号，查看要直通的设备的编号是否在里面。
-8.添加PCI设备即可：(我只添加核显，音频设备看设备编号按需添加)
-
-9.验证核显直通成功没？
-在直通后的系统的终端执行：
-
-ls &#x2F;dev&#x2F;dri
-
-输出如图，出现“renderD128”就成功了：
-
-
-
-
-
-
-黑群晖7.x人脸识别(DS918+)
-点击展开，查看详细教程！
-
-1.已经按照上面的步骤，核显直通黑裙7；2.编辑”&#x2F;etc&#x2F;pve&#x2F;qemu-server&#x2F;102.conf”文件：
-为啥是102.conf，因为演示的黑裙7的虚拟机ID是102，根据你自己的来。
-
-显卡hostpci0: 这一行的最后，添加：
-,legacy-igd&#x3D;1
-
-
-3.回到PVE管理界面，更改黑裙7的硬件——显示为无，然后重启黑裙7。
-4.然后等待Photos索引，就能看到人脸已经识别了。
-
-
-
-
-
-GVT-G直通(intel)此方式适合桌面级别的U(差不多5代起步)，小主机(J4125&#x2F;N5105等)不支持！！！
-
-这种直通和上面的直通方法，二选一，不能同时选2种！！！
-
-好处是显卡拆成好多个分别给不同虚拟机使用。
-
-
-
-点击展开，查看详细教程！
-
-1.首先在主板BIOS里面启用GTD，GTX等选项，若有aperture size选项，建议512M，没有就不管吧；2.编辑GRUB配置文件：&#x2F;etc&#x2F;default&#x2F;grubsed -i &quot;s&#x2F;quiet&#x2F;quiet intel_iommu&#x3D;on i915.enable_gvt&#x3D;1&#x2F;g&quot; &#x2F;etc&#x2F;default&#x2F;grub
-
-然后执行：
-update-grub
-
-3.添加所需的系统模块(驱动)：&#x2F;etc&#x2F;modulesecho &quot;vfio&quot; &gt;&gt; &#x2F;etc&#x2F;modules
-
-echo &quot;vfio_iommu_type1&quot; &gt;&gt; &#x2F;etc&#x2F;modules
-
-echo &quot;vfio_pci&quot; &gt;&gt; &#x2F;etc&#x2F;modules
-
-echo &quot;vfio_virqfd&quot; &gt;&gt; &#x2F;etc&#x2F;modules
-
-echo &quot;kvmgt&quot; &gt;&gt; &#x2F;etc&#x2F;modules
-4.更新内核并重启：执行：
-update-initramfs -u
-
-reboot
-
-5.验证是否开启GVT：0000:00:02.0  将00:02.0换成自己的GPU的编号 (lspci -nn | grep VGA 查看，最前面的就是)
-ls &#x2F;sys&#x2F;bus&#x2F;pci&#x2F;devices&#x2F;0000:00:02.0&#x2F;mdev_supported_types&#x2F;
-
-出现如下即为成功(教程机核显为UHD630)：
-i915-GVTg_V5_4 i915-GVTg_V5_8
-6.配置直通：cpu类型设置成HOST，将机器设置成q35，将虚拟机显卡设置成无，添加PCIE设备：勾选高级里的ROM-Bar和PCI-E，主GPU不勾选，MDev类型选择合适”显卡”。
-
-
-“可用”显示的多少，就可以添加多个“显卡”。
-
-比如上图就是说：只能添加1个v5_4的“显卡”或者添加2个v5_8的“显卡”，只能用一种类型的显卡。
-
-
-
-
-GVT-G改显存，增加”显卡”承接上一个GVT-G直通教程。
-此教程有风险，请知悉，若操作，请自行承担风险。
-
-点击展开，查看详细教程！
-
-为了分配更多显卡，需给核显分配更多显存。但一般主板的BIOS并没有给调节显存的选项”aperture size”，只给了类似DVMT(共享显存)选项，最大1024MB，当把DVMT改成1024MB后，并没有用。所以本教程强行改aperture size。通过命令 lspci -vs 00:02.0 查看，一般默认是256M。
-
-128M的显卡只有一个，所以需要改大到512M。
-
-1.自行去主板官网下载当前主板的BIOS(注意版本)，然后下载教程提供的工具包。工具包下载地址
-2.使用工具包里的UEFITool0270工具，打开BIOS文件，提取模块；
-
-按Ctrl+F打开搜索页面，切换到text选项卡，搜索aperture size：
-
-
-
-点击搜索出来的结果，会跳转到对应模块位置；
-
-
-
-然后导出模块，并另存为。
-
-
-
-3.使用工具包里的IRFExtractor.exe打开另存为的文件，找偏移量。
-打开，并解析出文本，另存为。
-
-
-
-
-打开解析文本，搜索aperture size，红框内的 0x2E8 就是我们要找的偏移量。每个主板的BIOS偏移量不一样。
-
-
-
-通过图可以看出，默认是0x1，也就是256M。若要改512M，就得默认0x3，改1G，就得默认0x7。
-
-
-4.准备一个U盘，格式化为FAT32，然后把工具包内的EFI文件夹放U盘根目录，然后电脑重启进U盘引导。
-
-U盘引导进入grub命令行模式，直接输入命令：setup_var 0x2E8 0x3 ，意思就是把aperture size的偏移量默认改成0x3，也就是aperture size为512M。
-
-建议只改512M，经验告诉我们改1G，可能会出问题。
-
-
-
-5.改完成功后，开机PVE，就会看到”显卡”多了很多。通过命令 lspci -vs 00:02.0 查看，已经变成512M。
-
-
-
-
-
-
-GVT-G黑群辉核显直通+人脸
-点击展开，查看详细教程！
-
-1.先把群辉虚拟机关机，然后硬件——显示，设为无； 然后修改虚拟机配置文件；&#x2F;etc&#x2F;pve&#x2F;qemu-server&#x2F;102.conf (教程演示群辉虚拟机ID是102，所以是102.conf)
-在配置文件第一行写入以下代码：
-args: -device vfio-pci,sysfsdev&#x3D;&#x2F;sys&#x2F;bus&#x2F;mdev&#x2F;devices&#x2F;604e42e4-2e90-11ec-8861-037c58d42915,addr&#x3D;02.0,x-igd-opregion&#x3D;on,driver&#x3D;vfio-pci-nohotplug
-
-2.然后PVE终端，运行命令：mkdir &#x2F;var&#x2F;lib&#x2F;vz&#x2F;snippets
-
-cp &#x2F;usr&#x2F;share&#x2F;pve-docs&#x2F;examples&#x2F;guest-example-hookscript.pl &#x2F;var&#x2F;lib&#x2F;vz&#x2F;snippets&#x2F;102-autocreate.pl
-
-尾部的102和虚拟机ID对应；然后修改&#x2F;var&#x2F;lib&#x2F;vz&#x2F;snippets&#x2F;102-autocreate.pl，在如图位置添加下列2行代码：
-system(&quot;echo 604e42e4-2e90-11ec-8861-037c58d42915 &gt; &#x2F;sys&#x2F;bus&#x2F;pci&#x2F;devices&#x2F;0000:00:02.0&#x2F;mdev_supported_types&#x2F;i915-GVTg_V5_4&#x2F;create&quot;);
-
-上一行代码中的i915-GVTg_V5_4，取决于你要什么类型的显卡，V5_2&#x2F;8都行。
-
-
-system(&quot;echo 1 &gt; &#x2F;sys&#x2F;bus&#x2F;mdev&#x2F;devices&#x2F;604e42e4-2e90-11ec-8861-037c58d42915&#x2F;remove&quot;);
-
-3.最后终端执行：qm set 102 --hookscript local:snippets/102-autocreate.pl (102和虚拟机ID对应)4.群辉开机，核显已经直通，且photo人脸ok。
-
-
-
-直通硬盘(全盘映射)
-点击展开，查看详细教程！
-
-上面说了核显直通，接着说硬盘直通。前面步骤完成了，现在很简单了。1.查看读取存储设备序列号：ls &#x2F;dev&#x2F;disk&#x2F;by-id
-
-
-找出自己的硬盘序列号。比如我的就是：
-ata-ST1000XXXXXXXXXXXXXXX
-2.执行命令：
-102：改成自己要直通硬盘的的虚拟机ID。
-
-sata1：已有sata0，所以往后排，为sata1，按需修改。
-
-
-qm set 102 -sata1 &#x2F;dev&#x2F;disk&#x2F;by-id&#x2F;ata-ST1000XXXXXXXXXXXXXXX
-
-返回下面信息就说明成功挂载：
-update VM 102: -sata1 &#x2F;dev&#x2F;disk&#x2F;by-id&#x2F;ata-ST1000XXXXXXXXXXXXXXX
-3.返回PVE查看，已经挂载，重启即可完成。
-
-
-
-
-PVE 直接安装Docker
-点击展开，查看详细教程！
-
-1.登录PVE的SSH，输入以下命令，安装Docker：curl -sSL https:&#x2F;&#x2F;get.docker.com&#x2F; | sh
-
-chmod 777 &#x2F;var&#x2F;run&#x2F;docker.sock
-
-systemctl start docker
-
-systemctl enable docker.service
-
-上面的命令一条一条执行完毕后，docker就安装好了。
-
-2.接着终端继续输入命令，安装Portainer-CE汉化版：docker run -d --restart&#x3D;always --name&#x3D;&quot;portainer&quot; -p 9000:9000 -v &#x2F;var&#x2F;run&#x2F;docker.sock:&#x2F;var&#x2F;run&#x2F;docker.sock -v portainer_data:&#x2F;data 6053537&#x2F;portainer-ce
-
-3.等待上述安装命令执行完毕，然后打开PVE的IP地址+9000端口，进入Portainer-CE。ps：例如我的pve的ip是192.168.100.1，那么就是进入http://192.168.100.1:9000。
-
-
-
-
-
-
-配置PVE的性能&#x2F;省电模式
-常理来说Linux的系统CPU模式是性能模式，而PVE是基于debian的系统，所以PVE默认的也是性能模式。
-
-可能有些小伙伴的PVE主机性能很强，功耗也高，可以通过设置成省电模式，来降低功耗。
-
-具体能降低多少，请自测。
-
-
-
-点击展开，查看详细教程！
-
-
-1.当前PVE主机是否支持多种模式切换，终端执行：cat &#x2F;sys&#x2F;devices&#x2F;system&#x2F;cpu&#x2F;cpu0&#x2F;cpufreq&#x2F;scaling_available_governors
-
-
-能返回 performance (性能模式) 和 powersave (省电模式)等，就接着往下看，如果只有 performance 就关闭这个教程。
-
-有些机器CPU比较新，可能还有conservative、schedutil、ondemand等，都可以切换。
-
-2.安装cpupower，终端执行：apt-get install linux-cpupower -y
-
-
-3.切换成省电模式，终端执行：cpupower -c all frequency-set -g powersave
-
-
-有多少核，就会返回多少cpu。
-
-如果想切换到其他模式：conservative、schedutil、ondemand等
-
-cpupower -c all frequency-set -g conservative
-cpupower -c all frequency-set -g schedutil
-cpupower -c all frequency-set -g ondemand
-
-
-
-然后执行： cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ，查看当前CPU处于什么模式。
-
-
-可以看到已经切成powersave省电模式。
-
-如果要切回性能模式，就执行： cpupower -c all frequency-set -g performance 。
-
-
-
-
-
-
-PVE7.x升级第三方内核6.0
-PVE7.x目前官方默认内核是5.15，找到个第三方的6.0内核，也可以玩玩。
-
-仅适用于PVE 7.x，PVE6.x绕道。
-
-仅适用于动手能力强的，小白绕道!
-
-升级内核可能有翻车的风险，风险自行承担！
-
-
-
-点击展开，查看详细教程！
-
-0.升级6.0内核之前，请先牢记当前pve的内核版本号，后面回退要用。
-如图所示，当前内核版本号就为：5.15.64-1-pve
-1.添加存储库的GPG密钥，终端执行：curl -1sLf &#39;https:&#x2F;&#x2F;dl.cloudsmith.io&#x2F;public&#x2F;pve-edge&#x2F;kernel&#x2F;gpg.8EC01CCF309B98E7.key&#39; | gpg --dearmor -o &#x2F;usr&#x2F;share&#x2F;keyrings&#x2F;pve-edge-kernel.gpg
-
-2.设置pve-edge-kernel存储库，终端执行：echo &quot;deb [signed-by&#x3D;&#x2F;usr&#x2F;share&#x2F;keyrings&#x2F;pve-edge-kernel.gpg] https:&#x2F;&#x2F;dl.cloudsmith.io&#x2F;public&#x2F;pve-edge&#x2F;kernel&#x2F;deb&#x2F;debian bullseye main&quot; &gt; &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;pve-edge-kernel.list
-
-3.安装内核，终端执行：apt update
-
-apt install pve-kernel-6.0-edge
-
-4.重启以后，内核就升级到6.0了。
-5.查看内核更新没，可去下面的网址看看，若有新版，重复第三步的操作。查看内核更新
-6.已经升级到第三方内核，如果你在wed界面“更新”，看到更新，就不要胡乱更新了。7.如果需要回退内核，利用proxmox-boot-tool回退，终端执行：proxmox-boot-tool kernel pin 升级前的内核版本号
-
-升级前我的内核版本号是：5.15.64-1-pve，所以命令如下：
-proxmox-boot-tool kernel pin 5.15.64-1-pve
-
-
-proxmox-boot-tool refresh
-
-8.执行完第7步的两条命令后，系统重启，内核就回退了。
-然后看到内核切回了，然后终端运行：
-rm -rf &#x2F;etc&#x2F;default&#x2F;grub.d&#x2F;proxmox-kernel-pin.cfg
-
-以后就能正常使用“升级”来更新PVE。
-
-
-]]></content>
-      <categories>
-        <category>知识碎片</category>
-        <category>杂货</category>
-      </categories>
-      <tags>
-        <tag>DIY</tag>
-        <tag>PVE</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>编程面试大学</title>
     <url>/maxzhang_books//pages/53450d/</url>
     <content><![CDATA[编程面试大学
@@ -11193,6 +10525,674 @@ LICENSECC-BY-SA-4.0
       <tags>
         <tag>速通</tag>
         <tag>学习</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>PVE7.0-DIY</title>
+    <url>/maxzhang_books//pages/9e2c2c/</url>
+    <content><![CDATA[
+原文 https://github.com/xiangfeidexiaohuo/ProxmoxVE-7.0-DIY
+
+Proxmox VE 7.x 相关教程
+包括但不限于换源、直通、界面显示温度&#x2F;频率等。
+
+
+Proxmox VE 7.x 换源
+必须保证pve系统能联网，没联网，没法换源。
+
+
+点击展开，查看详细教程！
+
+SSH登录到pve后台，然后一条一条的执行命令1.处理掉企业源rm -rf &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;pve-install-repo.list
+
+echo &quot;#deb https:&#x2F;&#x2F;enterprise.proxmox.com&#x2F;debian&#x2F;pve Bullseye pve-enterprise&quot; &gt; &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;pve-enterprise.list
+
+
+2.开始换源wget https:&#x2F;&#x2F;mirrors.ustc.edu.cn&#x2F;proxmox&#x2F;debian&#x2F;proxmox-release-bullseye.gpg -O &#x2F;etc&#x2F;apt&#x2F;trusted.gpg.d&#x2F;proxmox-release-bullseye.gpg
+
+echo &quot;deb https:&#x2F;&#x2F;mirrors.ustc.edu.cn&#x2F;proxmox&#x2F;debian&#x2F;pve bullseye pve-no-subscription&quot; &gt; &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;pve-no-subscription.list
+echo &quot;deb https:&#x2F;&#x2F;mirrors.ustc.edu.cn&#x2F;proxmox&#x2F;debian&#x2F;ceph-pacific bullseye main&quot; &gt; &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;ceph.list
+
+sed -i.bak &quot;s#http:&#x2F;&#x2F;download.proxmox.com&#x2F;debian#https:&#x2F;&#x2F;mirrors.ustc.edu.cn&#x2F;proxmox&#x2F;debian#g&quot; &#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;CLI&#x2F;pveceph.pm
+sed -i.bak &quot;s#ftp.debian.org&#x2F;debian#mirrors.aliyun.com&#x2F;debian#g&quot; &#x2F;etc&#x2F;apt&#x2F;sources.list
+sed -i &quot;s#security.debian.org#mirrors.aliyun.com&#x2F;debian-security#g&quot; &#x2F;etc&#x2F;apt&#x2F;sources.list
+echo &quot;deb http:&#x2F;&#x2F;download.proxmox.com&#x2F;debian&#x2F;pve bullseye pve-no-subscription&quot; &gt;&gt;  &#x2F;etc&#x2F;apt&#x2F;sources.list
+
+
+3.最后更新apt update &amp;&amp; apt dist-upgrade -y
+
+
+
+
+
+
+Proxmox VE 7.x 关订阅提示
+点击展开，查看详细教程！
+
+1.WinSCP登录到PVE，编辑打开这个文件：&#x2F;usr&#x2F;share&#x2F;javascript&#x2F;proxmox-widget-toolkit&#x2F;proxmoxlib.js (防止手贱，建议备份)2.搜索 data.status.toLowerCase，找到这一段：
+3.直接删掉红框内容，变成如下图，最后保存即可。
+
+如果更新到PVE 7.1-5或者更新，发现改了上面的没效果，那么就要多改一步：
+
+继续搜索 data.status.toLowerCase，找到这一段：
+
+
+
+
+直接删掉红框内容，变成如下图，最后保存即可
+
+
+4.改完保存，重进PVE界面刷新，去更新点击刷新，就没订阅提示了。
+
+
+
+
+Proxmox VE 主界面显示CPU温度
+点击展开，查看详细教程！
+
+1.登录PVE的SSH，执行命令安装sensors：apt-get install lm-sensors
+
+2.探测下温度，执行：sensors-detect (一路yes，回车)3.获取温度信息，执行：sensors
+
+红色箭头：temp1这里是主板温度，可能某些主板还有temp2、temp3等
+
+黄色箭头：Package id 0、core0~5这里是CPU温度，有多少个核心，就显示多少
+
+
+4.WinSCP登录到PVE，修改这个文件：&#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm(我习惯于下载到本地用Notepad++修改)
+搜索：$res-&gt;{pveversion} = PVE::pvecfg::package()
+在这个定义的下方添加：$res-&gt;{thermalstate} = `sensors`;
+结果如图：
+
+修改完保存，然后塞回路径。
+5.修改这个文件：&#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js (建议备份，万一自己改炸就不好了。)(我习惯于下载到本地用Notepad++修改)
+搜索PVE Manager Version
+
+
+在这个定义的下方添加一个定义：
+
+&#123;
+      itemId: &#39;thermal&#39;,
+      colspan: 2,
+      printBar: false,
+      title: gettext(&#39;温度&#39;),
+      textField: &#39;thermalstate&#39;,
+      renderer:function(value)&#123;
+          const p0 &#x3D; value.match(&#x2F;Package id 0.*?\+([\d\.]+)Â&#x2F;)[1];
+          const b0 &#x3D; value.match(&#x2F;temp1.*?\+([\d\.]+)?&#x2F;)[1];
+          return &#96;CPU: $&#123;p0&#125; ℃ || 主板: $&#123;b0&#125; ℃ &#96;
+        &#125;
+&#125;,
+结果如图：
+
+
+上述是一种比较简单的万金油做法，有些人可能要把每个核心的温度有写出来，或者说有几个主板温度，也要一起写出来，那么就按照下列的格式：
+
+&#123;
+      itemId: &#39;thermal&#39;,
+      colspan: 2,
+      printBar: false,
+      title: gettext(&#39;温度&#39;),
+      textField: &#39;thermalstate&#39;,
+      renderer:function(value)&#123;
+          const p0 &#x3D; value.match(&#x2F;Package id 0.*?\+([\d\.]+)Â&#x2F;)[1];
+          const c0 &#x3D; value.match(&#x2F;Core 0.*?\+([\d\.]+)Â&#x2F;)[1];
+          const c1 &#x3D; value.match(&#x2F;Core 1.*?\+([\d\.]+)Â&#x2F;)[1];
+          const c2 &#x3D; value.match(&#x2F;Core 2.*?\+([\d\.]+)Â&#x2F;)[1];
+          const c3 &#x3D; value.match(&#x2F;Core 3.*?\+([\d\.]+)Â&#x2F;)[1];
+          const c4 &#x3D; value.match(&#x2F;Core 4.*?\+([\d\.]+)Â&#x2F;)[1];
+          const c5 &#x3D; value.match(&#x2F;Core 5.*?\+([\d\.]+)Â&#x2F;)[1];
+          const b0 &#x3D; value.match(&#x2F;temp1.*?\+([\d\.]+)?&#x2F;)[1];
+          const b1 &#x3D; value.match(&#x2F;temp2.*?\+([\d\.]+)?&#x2F;)[1];
+          return &#96;CPU: $&#123;p0&#125; ℃ || CPU1: $&#123;c0&#125; ℃ CPU2: $&#123;c1&#125; ℃ CPU3: $&#123;c2&#125; ℃ CPU4: $&#123;c3&#125; ℃ CPU5: $&#123;c4&#125; ℃ CPU6: $&#123;c5&#125; ℃ || 主板1: $&#123;b0&#125; ℃ 主板2: $&#123;b1&#125; ℃&#96;
+        &#125;
+&#125;,
+结果如图：
+
+
+红框内就是单独每个核心或者每个主板温度
+
+前面的CPU温度是综合温度，后面的CPU1~6是每个核心单独温度
+
+可根据实际情况增减CPU温度或者主板温度
+
+其实如果核心超过4个，不建议把每个核心温度写出来，不美观
+
+
+6.改完执行 systemctl restart pveproxy 重进PVE主页，就看到温度显示了。
+
+
+
+
+Proxmox VE 主界面显示(PCI-E盘位)硬盘温度承接上一个显示CPU温度教程。
+
+此教程主要针对PCI-E盘位硬盘(也就是M.2固态)，SATA盘位硬盘显示温度教程在下方。
+
+此教程是在上个“Proxmox VE 主界面显示CPU温度”基础上来做。
+
+
+
+点击展开，查看详细教程！
+
+* 扩展下，主界面添加M.2固态硬盘温度：1.已经完成“Proxmox VE 主界面显示CPU温度”，然后终端执行：sensors
+
+nvme-pci-0100此处就是M.2固态温度
+
+2.修改这个文件：&#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js在上个教程改CPU温度的定义里，加入下图红框内的内容：
+const nvme0 = value.match(/Composite.*?\+([\d\.]+)Â/)[1];
+|| 固态: ${nvme0} ℃ 
+
+3.改完保存执行systemctl restart pveproxy重进PVE主页。
+
+
+
+
+
+Proxmox VE 主界面显示CPU频率承接上一个显示CPU温度教程。
+
+点击展开，查看详细教程！
+
+* 扩展下，主界面添加CPU频率：1.也是修改 &#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm 和 &#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js 这2个文件
+&#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm 刚刚修改CPU温度那里添加：
+
+$res-&gt;&#123;cpusensors&#125; &#x3D; &#96;lscpu | grep MHz&#96;;
+
+
+&#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js 刚刚修改温度的下一行添加：
+
+&#123;
+         itemId: &#39;MHz&#39;,
+         colspan: 2,
+         printBar: false,
+         title: gettext(&#39;CPU频率&#39;),
+         textField: &#39;cpusensors&#39;,
+         renderer:function(value)&#123;
+		  const f0 &#x3D; value.match(&#x2F;CPU MHz.*?([\d]+)&#x2F;)[1];
+		  const f1 &#x3D; value.match(&#x2F;CPU min MHz.*?([\d]+)&#x2F;)[1];
+		  const f2 &#x3D; value.match(&#x2F;CPU max MHz.*?([\d]+)&#x2F;)[1];
+		  return &#96;实时: $&#123;f0&#125; MHz | 最小: $&#123;f1&#125; MHz | 最大: $&#123;f2&#125; MHz &#96;
+           &#125;
+&#125;,
+
+2.改完执行 systemctl restart pveproxy 重进PVE主页，效果如图：
+
+
+
+
+Proxmox VE 主界面显示(SATA盘位)硬盘温度同样承接上一个显示CPU温度教程。
+
+此教程主要针对SATA盘位硬盘。
+
+
+点击展开，查看详细教程！
+
+* 扩展下，主界面添加硬盘温度：1.登录PVE的SSH，执行命令安装hddtemp：apt-get install hddtemp
+
+
+然后执行 chmod +s /usr/sbin/hddtemp
+
+执行 hddtemp /dev/sd? 就能看到硬盘温度：
+
+
+
+2.然后修改 &#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm 和 &#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js 这2个文件
+&#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm 刚刚修改CPU温度那里添加：
+
+$res-&gt;&#123;thermal_hdd&#125; &#x3D; &#96;hddtemp &#x2F;dev&#x2F;sd?&#96;;
+
+
+&#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js 刚刚修改CPU温度的下一行添加：
+
+&#123;
+           itemId: &#39;thermal-hdd&#39;,
+           colspan: 2,
+           printBar: false,
+           title: gettext(&#39;硬盘温度&#39;),
+           textField: &#39;thermal_hdd&#39;,
+           renderer: function(value) &#123;
+               value &#x3D; value.replaceAll(&#39;Â&#39;, &#39;&#39;);
+               return value.replaceAll(&#39;\n&#39;, &#39;&lt;br&gt;&#39;);
+           &#125;
+&#125;,
+
+3.改完执行 systemctl restart pveproxy 重进PVE主页，效果如图：
+
+
+
+
+
+Proxmox VE 主界面显示温度的另一种方案: JSON格式
+因为常规的方案有些局限，但是吧，我又不想推翻整个“温度”相关的教程，所以单独说下。
+
+自己本身没插nvme固态，所以呢，我就以普通的CPU温度为例，道理是一样的。
+
+适合多个nvme固态等同参数的获取温度，如果不懂是啥，此教程就忽略。
+
+
+
+点击展开，查看详细教程！
+
+* 比如多个nvme固态显示温度，看如下图：
+可以看到两块nvme固态的温度读取值都是Composite，但是确实有2个固态，用之前常规的方案，就无法显示2个nvme固态的温度，所以需要另外的方案。
+1.常理还是必须安装sensors：apt-get install lm-sensors
+
+2.然后终端执行sensors -j
+coretemp-isa-0000 CPU传感器
+temp1_input&#x2F;temp2_input&#x2F;temp3_input等就是核心温度
+3.也是修改：&#x2F;usr&#x2F;share&#x2F;perl5&#x2F;PVE&#x2F;API2&#x2F;Nodes.pm 同样的位置：$res-&gt;&#123;sensinfo&#125; &#x3D; &#96;sensors -j&#96;;
+
+4.也是修改这个文件：&#x2F;usr&#x2F;share&#x2F;pve-manager&#x2F;js&#x2F;pvemanagerlib.js 同样的位置：&#123;
+         itemId: &#39;sensinfo&#39;,
+         colspan: 2,
+         printBar: false,
+         title: gettext(&#39;温度&#39;),
+         textField: &#39;sensinfo&#39;,
+         renderer:function(value)&#123;
+		  value &#x3D; JSON.parse(value.replaceAll(&#39;Â&#39;, &#39;&#39;));
+		  const c0 &#x3D; value[&#39;coretemp-isa-0000&#39;][&#39;Core 0&#39;][&#39;temp2_input&#39;].toFixed(1);
+		  const c1 &#x3D; value[&#39;coretemp-isa-0000&#39;][&#39;Core 1&#39;][&#39;temp3_input&#39;].toFixed(1);
+		  const c2 &#x3D; value[&#39;coretemp-isa-0000&#39;][&#39;Core 2&#39;][&#39;temp4_input&#39;].toFixed(1);
+		  const c3 &#x3D; value[&#39;coretemp-isa-0000&#39;][&#39;Core 3&#39;][&#39;temp5_input&#39;].toFixed(1);			  
+		  return &#96;CPU温度: $&#123;c0&#125;℃ | $&#123;c1&#125;℃ | $&#123;c2&#125;℃ | $&#123;c3&#125;℃ &#96;; 
+           &#125;
+   &#125;,
+
+
+
+coretemp-isa-0000 CPU传感器
+
+Core 0 到 Core 3 就是CPU核心1~4
+
+temp2_input 到 temp5_input CPU核心1~4的温度
+
+如果有别的传感器温度，比如nvme固态，依葫芦画瓢更改内容。
+
+
+5.如果用这种方案改写了CPU温度，之前的常规CPU方案代码可以去掉，自行理解，这个教程我写的比较简单。6.改完保存执行systemctl restart pveproxy重进PVE主页。
+
+
+
+
+Proxmox VE 改显示范围如果发现改上面的温度&#x2F;CPU频率&#x2F;硬盘温度，步骤又没错，但是主界面不显示，就需要下列教程。
+
+点击展开，查看详细教程！
+
+改布局：
+还是这个文件：pvemanagerlib.js，搜索：widget.pveNodeStatus
+
+
+将 height: 300 改大为400，或者更大，然后保存。
+
+搜索：gettext(&#39;Status&#39;) + &#39;: &#39; + zpool (这一处不一定有，搜不到，就不用管了。)
+
+
+将 height: 600 改大为700，或者更大，然后保存。
+
+
+
+
+
+核显直通(intel)
+点击展开，查看详细教程！
+
+1.编辑GRUB配置文件：&#x2F;etc&#x2F;default&#x2F;grubsed -i &quot;s&#x2F;quiet&#x2F;quiet intel_iommu&#x3D;on iommu&#x3D;pt video&#x3D;efifb:off,vesafb:off&#x2F;g&quot; &#x2F;etc&#x2F;default&#x2F;grub
+
+改好结果：
+
+然后执行：
+update-grub
+
+2.添加所需的系统模块(驱动)：&#x2F;etc&#x2F;modulesecho &quot;vfio&quot; &gt;&gt; &#x2F;etc&#x2F;modules
+
+echo &quot;vfio_iommu_type1&quot; &gt;&gt; &#x2F;etc&#x2F;modules
+
+echo &quot;vfio_pci&quot; &gt;&gt; &#x2F;etc&#x2F;modules
+
+echo &quot;vfio_virqfd&quot; &gt;&gt; &#x2F;etc&#x2F;modules
+
+改好结果：
+
+
+PVE7.x 直接跳过3、4、5，直接到第6步即可；PVE6.x就一步步看。
+
+3.添加模块(驱动)黑名单：&#x2F;etc&#x2F;modprobe.d&#x2F;pve-blacklist.confecho &quot;blacklist snd_hda_intel&quot; &gt;&gt; &#x2F;etc&#x2F;modprobe.d&#x2F;pve-blacklist.conf
+
+echo &quot;blacklist snd_hda_codec_hdmi&quot; &gt;&gt; &#x2F;etc&#x2F;modprobe.d&#x2F;pve-blacklist.conf
+
+echo &quot;blacklist i915&quot; &gt;&gt; &#x2F;etc&#x2F;modprobe.d&#x2F;pve-blacklist.conf
+
+改好结果：
+
+4.查看GPU的ID：lspci -nn | grep VGA
+
+比如我的：
+00:02.0 VGA compatible controller [0300]: Intel Corporation HD Graphics [8086:1606] (rev 08)
+
+
+8086:1606 就是核显的ID
+
+00:02.0 是核显的编号
+
+
+接着执行：(ids&#x3D;xxxx:xxxx，xxxx:xxxx替换成你获取的ID)
+echo &quot;options vfio-pci ids&#x3D;8086:1606&quot; &gt;&gt; &#x2F;etc&#x2F;modprobe.d&#x2F;vfio.conf
+
+5.如果要音频直通，就搜索音频设备的IDlspci -nn | grep Audio
+比如我的：
+00:03.0 Audio device [0403]: Intel Corporation Broadwell-U Audio Controller [8086:160c] (rev 08)
+00:1b.0 Audio device [0403]: Intel Corporation Wildcat Point-LP High Definition Audio Controller [8086:9ca0] (rev 03)
+
+
+8086:160c&#x2F;8086:9ca0  就是音频设备ID (一个是板载，一个是单独的音频孔，所以是2个)
+
+00:03.0&#x2F;00:1b.0 是音频设备编号
+
+
+接着执行：(ids&#x3D;xxxx:xxxx，xxxx:xxxx替换成你获取的GPU&#x2F;音频设备ID，用英文逗号隔开)
+echo &quot;options vfio-pci ids&#x3D;8086:1606,8086:160c,8086:9ca0&quot; &gt;&gt; &#x2F;etc&#x2F;modprobe.d&#x2F;vfio.conf
+
+6.更新内核并重启：执行：
+update-initramfs -u
+
+reboot
+
+7.验证是否开启iommu：终端输入：
+dmesg | grep &#39;remapping&#39;
+
+要出现：DMAR-IR: Enabled IRQ remapping in x2apic mode
+接着用下面的命令：
+find &#x2F;sys&#x2F;kernel&#x2F;iommu_groups&#x2F; -type l  
+出现很多数据，每一行最后的xx:xx.x是设备编号，查看要直通的设备的编号是否在里面。
+8.添加PCI设备即可：(我只添加核显，音频设备看设备编号按需添加)
+
+9.验证核显直通成功没？
+在直通后的系统的终端执行：
+
+ls &#x2F;dev&#x2F;dri
+
+输出如图，出现“renderD128”就成功了：
+
+
+
+
+
+
+黑群晖7.x人脸识别(DS918+)
+点击展开，查看详细教程！
+
+1.已经按照上面的步骤，核显直通黑裙7；2.编辑”&#x2F;etc&#x2F;pve&#x2F;qemu-server&#x2F;102.conf”文件：
+为啥是102.conf，因为演示的黑裙7的虚拟机ID是102，根据你自己的来。
+
+显卡hostpci0: 这一行的最后，添加：
+,legacy-igd&#x3D;1
+
+
+3.回到PVE管理界面，更改黑裙7的硬件——显示为无，然后重启黑裙7。
+4.然后等待Photos索引，就能看到人脸已经识别了。
+
+
+
+
+
+GVT-G直通(intel)此方式适合桌面级别的U(差不多5代起步)，小主机(J4125&#x2F;N5105等)不支持！！！
+
+这种直通和上面的直通方法，二选一，不能同时选2种！！！
+
+好处是显卡拆成好多个分别给不同虚拟机使用。
+
+
+
+点击展开，查看详细教程！
+
+1.首先在主板BIOS里面启用GTD，GTX等选项，若有aperture size选项，建议512M，没有就不管吧；2.编辑GRUB配置文件：&#x2F;etc&#x2F;default&#x2F;grubsed -i &quot;s&#x2F;quiet&#x2F;quiet intel_iommu&#x3D;on i915.enable_gvt&#x3D;1&#x2F;g&quot; &#x2F;etc&#x2F;default&#x2F;grub
+
+然后执行：
+update-grub
+
+3.添加所需的系统模块(驱动)：&#x2F;etc&#x2F;modulesecho &quot;vfio&quot; &gt;&gt; &#x2F;etc&#x2F;modules
+
+echo &quot;vfio_iommu_type1&quot; &gt;&gt; &#x2F;etc&#x2F;modules
+
+echo &quot;vfio_pci&quot; &gt;&gt; &#x2F;etc&#x2F;modules
+
+echo &quot;vfio_virqfd&quot; &gt;&gt; &#x2F;etc&#x2F;modules
+
+echo &quot;kvmgt&quot; &gt;&gt; &#x2F;etc&#x2F;modules
+4.更新内核并重启：执行：
+update-initramfs -u
+
+reboot
+
+5.验证是否开启GVT：0000:00:02.0  将00:02.0换成自己的GPU的编号 (lspci -nn | grep VGA 查看，最前面的就是)
+ls &#x2F;sys&#x2F;bus&#x2F;pci&#x2F;devices&#x2F;0000:00:02.0&#x2F;mdev_supported_types&#x2F;
+
+出现如下即为成功(教程机核显为UHD630)：
+i915-GVTg_V5_4 i915-GVTg_V5_8
+6.配置直通：cpu类型设置成HOST，将机器设置成q35，将虚拟机显卡设置成无，添加PCIE设备：勾选高级里的ROM-Bar和PCI-E，主GPU不勾选，MDev类型选择合适”显卡”。
+
+
+“可用”显示的多少，就可以添加多个“显卡”。
+
+比如上图就是说：只能添加1个v5_4的“显卡”或者添加2个v5_8的“显卡”，只能用一种类型的显卡。
+
+
+
+
+GVT-G改显存，增加”显卡”承接上一个GVT-G直通教程。
+此教程有风险，请知悉，若操作，请自行承担风险。
+
+点击展开，查看详细教程！
+
+为了分配更多显卡，需给核显分配更多显存。但一般主板的BIOS并没有给调节显存的选项”aperture size”，只给了类似DVMT(共享显存)选项，最大1024MB，当把DVMT改成1024MB后，并没有用。所以本教程强行改aperture size。通过命令 lspci -vs 00:02.0 查看，一般默认是256M。
+
+128M的显卡只有一个，所以需要改大到512M。
+
+1.自行去主板官网下载当前主板的BIOS(注意版本)，然后下载教程提供的工具包。工具包下载地址
+2.使用工具包里的UEFITool0270工具，打开BIOS文件，提取模块；
+
+按Ctrl+F打开搜索页面，切换到text选项卡，搜索aperture size：
+
+
+
+点击搜索出来的结果，会跳转到对应模块位置；
+
+
+
+然后导出模块，并另存为。
+
+
+
+3.使用工具包里的IRFExtractor.exe打开另存为的文件，找偏移量。
+打开，并解析出文本，另存为。
+
+
+
+
+打开解析文本，搜索aperture size，红框内的 0x2E8 就是我们要找的偏移量。每个主板的BIOS偏移量不一样。
+
+
+
+通过图可以看出，默认是0x1，也就是256M。若要改512M，就得默认0x3，改1G，就得默认0x7。
+
+
+4.准备一个U盘，格式化为FAT32，然后把工具包内的EFI文件夹放U盘根目录，然后电脑重启进U盘引导。
+
+U盘引导进入grub命令行模式，直接输入命令：setup_var 0x2E8 0x3 ，意思就是把aperture size的偏移量默认改成0x3，也就是aperture size为512M。
+
+建议只改512M，经验告诉我们改1G，可能会出问题。
+
+
+
+5.改完成功后，开机PVE，就会看到”显卡”多了很多。通过命令 lspci -vs 00:02.0 查看，已经变成512M。
+
+
+
+
+
+
+GVT-G黑群辉核显直通+人脸
+点击展开，查看详细教程！
+
+1.先把群辉虚拟机关机，然后硬件——显示，设为无； 然后修改虚拟机配置文件；&#x2F;etc&#x2F;pve&#x2F;qemu-server&#x2F;102.conf (教程演示群辉虚拟机ID是102，所以是102.conf)
+在配置文件第一行写入以下代码：
+args: -device vfio-pci,sysfsdev&#x3D;&#x2F;sys&#x2F;bus&#x2F;mdev&#x2F;devices&#x2F;604e42e4-2e90-11ec-8861-037c58d42915,addr&#x3D;02.0,x-igd-opregion&#x3D;on,driver&#x3D;vfio-pci-nohotplug
+
+2.然后PVE终端，运行命令：mkdir &#x2F;var&#x2F;lib&#x2F;vz&#x2F;snippets
+
+cp &#x2F;usr&#x2F;share&#x2F;pve-docs&#x2F;examples&#x2F;guest-example-hookscript.pl &#x2F;var&#x2F;lib&#x2F;vz&#x2F;snippets&#x2F;102-autocreate.pl
+
+尾部的102和虚拟机ID对应；然后修改&#x2F;var&#x2F;lib&#x2F;vz&#x2F;snippets&#x2F;102-autocreate.pl，在如图位置添加下列2行代码：
+system(&quot;echo 604e42e4-2e90-11ec-8861-037c58d42915 &gt; &#x2F;sys&#x2F;bus&#x2F;pci&#x2F;devices&#x2F;0000:00:02.0&#x2F;mdev_supported_types&#x2F;i915-GVTg_V5_4&#x2F;create&quot;);
+
+上一行代码中的i915-GVTg_V5_4，取决于你要什么类型的显卡，V5_2&#x2F;8都行。
+
+
+system(&quot;echo 1 &gt; &#x2F;sys&#x2F;bus&#x2F;mdev&#x2F;devices&#x2F;604e42e4-2e90-11ec-8861-037c58d42915&#x2F;remove&quot;);
+
+3.最后终端执行：qm set 102 --hookscript local:snippets/102-autocreate.pl (102和虚拟机ID对应)4.群辉开机，核显已经直通，且photo人脸ok。
+
+
+
+直通硬盘(全盘映射)
+点击展开，查看详细教程！
+
+上面说了核显直通，接着说硬盘直通。前面步骤完成了，现在很简单了。1.查看读取存储设备序列号：ls &#x2F;dev&#x2F;disk&#x2F;by-id
+
+
+找出自己的硬盘序列号。比如我的就是：
+ata-ST1000XXXXXXXXXXXXXXX
+2.执行命令：
+102：改成自己要直通硬盘的的虚拟机ID。
+
+sata1：已有sata0，所以往后排，为sata1，按需修改。
+
+
+qm set 102 -sata1 &#x2F;dev&#x2F;disk&#x2F;by-id&#x2F;ata-ST1000XXXXXXXXXXXXXXX
+
+返回下面信息就说明成功挂载：
+update VM 102: -sata1 &#x2F;dev&#x2F;disk&#x2F;by-id&#x2F;ata-ST1000XXXXXXXXXXXXXXX
+3.返回PVE查看，已经挂载，重启即可完成。
+
+
+
+
+PVE 直接安装Docker
+点击展开，查看详细教程！
+
+1.登录PVE的SSH，输入以下命令，安装Docker：curl -sSL https:&#x2F;&#x2F;get.docker.com&#x2F; | sh
+
+chmod 777 &#x2F;var&#x2F;run&#x2F;docker.sock
+
+systemctl start docker
+
+systemctl enable docker.service
+
+上面的命令一条一条执行完毕后，docker就安装好了。
+
+2.接着终端继续输入命令，安装Portainer-CE汉化版：docker run -d --restart&#x3D;always --name&#x3D;&quot;portainer&quot; -p 9000:9000 -v &#x2F;var&#x2F;run&#x2F;docker.sock:&#x2F;var&#x2F;run&#x2F;docker.sock -v portainer_data:&#x2F;data 6053537&#x2F;portainer-ce
+
+3.等待上述安装命令执行完毕，然后打开PVE的IP地址+9000端口，进入Portainer-CE。ps：例如我的pve的ip是192.168.100.1，那么就是进入http://192.168.100.1:9000。
+
+
+
+
+
+
+配置PVE的性能&#x2F;省电模式
+常理来说Linux的系统CPU模式是性能模式，而PVE是基于debian的系统，所以PVE默认的也是性能模式。
+
+可能有些小伙伴的PVE主机性能很强，功耗也高，可以通过设置成省电模式，来降低功耗。
+
+具体能降低多少，请自测。
+
+
+
+点击展开，查看详细教程！
+
+
+1.当前PVE主机是否支持多种模式切换，终端执行：cat &#x2F;sys&#x2F;devices&#x2F;system&#x2F;cpu&#x2F;cpu0&#x2F;cpufreq&#x2F;scaling_available_governors
+
+
+能返回 performance (性能模式) 和 powersave (省电模式)等，就接着往下看，如果只有 performance 就关闭这个教程。
+
+有些机器CPU比较新，可能还有conservative、schedutil、ondemand等，都可以切换。
+
+2.安装cpupower，终端执行：apt-get install linux-cpupower -y
+
+
+3.切换成省电模式，终端执行：cpupower -c all frequency-set -g powersave
+
+
+有多少核，就会返回多少cpu。
+
+如果想切换到其他模式：conservative、schedutil、ondemand等
+
+cpupower -c all frequency-set -g conservative
+cpupower -c all frequency-set -g schedutil
+cpupower -c all frequency-set -g ondemand
+
+
+
+然后执行： cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ，查看当前CPU处于什么模式。
+
+
+可以看到已经切成powersave省电模式。
+
+如果要切回性能模式，就执行： cpupower -c all frequency-set -g performance 。
+
+
+
+
+
+
+PVE7.x升级第三方内核6.0
+PVE7.x目前官方默认内核是5.15，找到个第三方的6.0内核，也可以玩玩。
+
+仅适用于PVE 7.x，PVE6.x绕道。
+
+仅适用于动手能力强的，小白绕道!
+
+升级内核可能有翻车的风险，风险自行承担！
+
+
+
+点击展开，查看详细教程！
+
+0.升级6.0内核之前，请先牢记当前pve的内核版本号，后面回退要用。
+如图所示，当前内核版本号就为：5.15.64-1-pve
+1.添加存储库的GPG密钥，终端执行：curl -1sLf &#39;https:&#x2F;&#x2F;dl.cloudsmith.io&#x2F;public&#x2F;pve-edge&#x2F;kernel&#x2F;gpg.8EC01CCF309B98E7.key&#39; | gpg --dearmor -o &#x2F;usr&#x2F;share&#x2F;keyrings&#x2F;pve-edge-kernel.gpg
+
+2.设置pve-edge-kernel存储库，终端执行：echo &quot;deb [signed-by&#x3D;&#x2F;usr&#x2F;share&#x2F;keyrings&#x2F;pve-edge-kernel.gpg] https:&#x2F;&#x2F;dl.cloudsmith.io&#x2F;public&#x2F;pve-edge&#x2F;kernel&#x2F;deb&#x2F;debian bullseye main&quot; &gt; &#x2F;etc&#x2F;apt&#x2F;sources.list.d&#x2F;pve-edge-kernel.list
+
+3.安装内核，终端执行：apt update
+
+apt install pve-kernel-6.0-edge
+
+4.重启以后，内核就升级到6.0了。
+5.查看内核更新没，可去下面的网址看看，若有新版，重复第三步的操作。查看内核更新
+6.已经升级到第三方内核，如果你在wed界面“更新”，看到更新，就不要胡乱更新了。7.如果需要回退内核，利用proxmox-boot-tool回退，终端执行：proxmox-boot-tool kernel pin 升级前的内核版本号
+
+升级前我的内核版本号是：5.15.64-1-pve，所以命令如下：
+proxmox-boot-tool kernel pin 5.15.64-1-pve
+
+
+proxmox-boot-tool refresh
+
+8.执行完第7步的两条命令后，系统重启，内核就回退了。
+然后看到内核切回了，然后终端运行：
+rm -rf &#x2F;etc&#x2F;default&#x2F;grub.d&#x2F;proxmox-kernel-pin.cfg
+
+以后就能正常使用“升级”来更新PVE。
+
+
+]]></content>
+      <categories>
+        <category>知识碎片</category>
+        <category>杂货</category>
+      </categories>
+      <tags>
+        <tag>DIY</tag>
+        <tag>PVE</tag>
       </tags>
   </entry>
   <entry>
